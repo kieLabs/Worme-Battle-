@@ -6,20 +6,276 @@
   <meta name="theme-color" content="#133b34">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
-  <meta name="description" content="WORMS BATTLE by GamerKie. Eat, grow, survive and dominate the arena!">
-  <title>WORMS BATTLE – GamerKie</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="WORMS BATTLE — GamerKie Present. Eat, grow, survive and dominate the arena!">
+  <title>WORMS BATTLE – GamerKie Present</title>
+  <style>
+:root{--deep:#103c34;--green:#16a36b;--mint:#a9f0c9;--yellow:#ffdc60;--ink:#163c35;--panel:rgba(255,255,255,.95);--shadow:0 18px 55px rgba(10,38,30,.24)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;font-family:Nunito,system-ui,sans-serif;background:#102e28;color:var(--ink);touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+body{position:fixed;inset:0}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+#app{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;background:#92c96b;isolation:isolate}
+#app:fullscreen,#app:-webkit-full-screen{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:100%;max-height:100dvh;padding:0}
+#game-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;touch-action:none}
+
+/* Home Menu */
+.screen{position:absolute;inset:0;overflow:auto;z-index:5;background:linear-gradient(135deg,rgba(7,45,36,.9),rgba(14,83,59,.76));padding:18px clamp(14px,4vw,52px) 16px;opacity:0;pointer-events:none;transition:opacity .22s}
+.screen.active{opacity:1;pointer-events:auto}
+.brandbar{height:54px;display:flex;align-items:center;gap:11px;color:#fff;max-width:1180px;margin:auto}
+.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#69e7ac,#0d9a6e);font-size:27px;font-weight:1000;color:#0c503b;box-shadow:0 8px 25px #063c30}
+.brandbar b{letter-spacing:2px;font-size:15px}
+.brandbar small{display:block;font-size:9px;letter-spacing:2px;opacity:.68}
+.icon-button{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;width:40px;height:40px;border-radius:13px;font-size:18px}
+.menu-content{max-width:1060px;margin:10px auto 24px;display:grid;grid-template-columns:minmax(220px,.86fr) minmax(320px,1fr);align-items:center;gap:clamp(18px,5vw,70px);min-height:calc(100% - 100px)}
+.hero-copy{color:#fff;position:relative;padding:20px 0}
+.eyebrow{font-size:11px;letter-spacing:2.5px;font-weight:900;color:#bff8d7}
+.hero-copy h1{font-size:clamp(42px,7vw,82px);font-weight:1000;line-height:.92;letter-spacing:-3px;margin:12px 0 10px;text-shadow:0 8px 24px rgba(0,0,0,.2)}
+.hero-copy h1 span{display:block;color:var(--yellow)}
+.hero-copy p{font-size:18px;font-weight:800;letter-spacing:1px;margin:15px 0}
+.hero-worm{height:165px;position:relative;font-size:100px;filter:drop-shadow(0 14px 12px rgba(0,0,0,.18));transform:rotate(-12deg);white-space:nowrap}
+.hero-worm span{display:block;position:absolute;left:0;top:20px;transform:scaleX(1.5)}
+.hero-worm i{font-style:normal;font-size:28px;position:absolute;animation:float 2.4s ease-in-out infinite}
+.hero-worm i:nth-child(2){left:70%;top:6px}
+.hero-worm i:nth-child(3){left:88%;top:82px;animation-delay:.5s}
+.hero-worm i:nth-child(4){left:40%;top:110px;animation-delay:.8s}
+@keyframes float{50%{transform:translateY(-12px) rotate(12deg)}}
+
+.menu-card{background:var(--panel);border:1px solid rgba(255,255,255,.7);border-radius:26px;padding:20px;box-shadow:var(--shadow)}
+.profile-strip{display:flex;align-items:center;gap:11px;margin-bottom:15px}
+.avatar{width:43px;height:43px;border-radius:15px;background:#e4fff0;display:grid;place-items:center;font-size:24px}
+.profile-name{display:flex;flex-direction:column;flex:1;line-height:1.3;min-width:0}
+.profile-name b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-name small{font-size:11px;color:#628075;font-weight:900}
+.profile-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.mini-link{background:#eaf8f0;color:#147b52;border-radius:10px;font-size:10px;font-weight:1000;letter-spacing:1px;padding:8px 11px}
+.play-button{width:100%;height:58px;border-radius:17px;background:linear-gradient(105deg,#20bd78,#087f58);color:#fff;font-weight:1000;letter-spacing:2px;font-size:17px;box-shadow:0 8px 0 #075e43,0 15px 25px rgba(11,139,91,.2);transition:transform .12s,filter .12s}
+.play-button:active{transform:translateY(4px);box-shadow:0 4px 0 #075e43}
+.play-button span{margin-right:9px}
+.menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:17px}
+.menu-tile{min-height:82px;border-radius:15px;background:#f0f8f3;color:#285a49;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transition:transform .12s,background .12s}
+.menu-tile:hover{background:#dcf6e7;transform:translateY(-2px)}
+.menu-tile b{font-size:24px}
+.menu-tile span{font-size:9px;font-weight:1000;letter-spacing:.4px}
+.menu-footer{display:flex;justify-content:space-between;align-items:center;padding:15px 3px 0;font-size:9px;letter-spacing:1px;font-weight:900;color:#769286}
+.menu-footer button{background:none;color:#507a68;font-size:10px;font-weight:1000}
+.site-footer{max-width:1060px;margin:0 auto;color:rgba(255,255,255,.62);font-size:10px;text-align:center;letter-spacing:1px}
+
+/* Arena HUD — Zero backdrop-filter over live 60fps canvas = zero mobile GPU lag! */
+.game-hud{position:absolute;inset:0;z-index:4;pointer-events:none;color:#fff;overflow:hidden}
+.glass{background:linear-gradient(155deg,rgba(10,48,40,.9),rgba(7,34,29,.86));border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.hud-left-column{position:absolute;left:max(7px,env(safe-area-inset-left));top:max(7px,env(safe-area-inset-top));width:136px;display:flex;flex-direction:column;gap:6px;transform:scale(.82);transform-origin:top left;contain:layout style}
+.minimap-card{width:136px;padding:7px;border-radius:11px}
+.minimap-title{font-size:8px;letter-spacing:1px;font-weight:1000;margin:0 0 4px 2px;color:#edfff4}
+#mini-map{display:block;width:120px;height:84px;border-radius:7px;border:1px solid rgba(255,255,255,.75)}
+.hud-player-card{position:relative;width:136px;padding:8px 9px 9px;border-radius:11px}
+.hud-score-label{font-size:8px;letter-spacing:1.2px;font-weight:1000;opacity:.84}
+.hud-player-card>strong{display:block;font-size:22px;line-height:1.08;color:#ffe16e;margin-top:2px}
+.hud-stats{display:flex;flex-wrap:wrap;gap:6px;font-size:9px;margin-top:5px}
+.hud-coins{margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.18);font-size:10px;font-weight:1000;color:#fff4c0;white-space:nowrap}
+.hud-coins span{opacity:.6;margin:0 2px}
+.pause-button{pointer-events:auto;position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:8px;background:#fff;color:#155a42;font-weight:1000}
+
+/* Live ranking: ten rows visible, remaining rivals scroll inside the panel. */
+.live-leaderboard{pointer-events:auto;position:absolute;right:max(7px,env(safe-area-inset-right));top:max(7px,env(safe-area-inset-top));width:176px;height:auto;max-height:none;padding:8px;border-radius:12px;display:flex;flex-direction:column;transform:scale(.82);transform-origin:top right;overflow:hidden;contain:layout style}
+.hud-leader-title{font-size:9px;letter-spacing:1.2px;font-weight:1000;margin:0 0 6px;padding-right:2px;flex:0 0 auto}
+.hud-leader-title span{color:#75f2ac;font-size:8px;margin-left:4px}
+.live-score-list{height:220px;max-height:calc(100dvh - 62px);flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent}
+.live-score-row{display:grid;grid-template-columns:17px 8px minmax(0,1fr) auto;align-items:center;gap:4px;min-height:22px;flex:0 0 22px;border-top:1px solid rgba(255,255,255,.1);font-size:9px;line-height:1.2}
+.live-score-row.me{color:#ffe16e;font-weight:1000}
+.live-rank{opacity:.72;font-size:8px;text-align:right}
+.live-dot{width:7px;height:7px;border-radius:50%}
+.live-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-score{font-size:9px;font-variant-numeric:tabular-nums}
+.leader-row{display:flex;justify-content:space-between;font-size:11px;line-height:1.55;gap:6px}
+.leader-row.me{color:#128056;font-weight:1000}
+
+/* Power-up timers & Kill-Streak Banner */
+.powerup-hud{position:absolute;left:50%;top:max(7px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;justify-content:center;align-items:flex-start;gap:5px;flex-wrap:wrap;width:min(48vw,620px);max-height:28vh;overflow:hidden;pointer-events:none}
+.power-badge{min-width:76px;max-width:125px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:4px;padding:5px 7px;border:1px solid rgba(255,255,255,.32);border-radius:9px;background:rgba(9,49,41,.92);box-shadow:0 3px 10px rgba(0,0,0,.18);font-size:9px;font-weight:900;line-height:1.1}
+.power-icon{font-size:13px;line-height:1}
+.power-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}
+.power-time{font-size:9px;color:#ffe16e;font-variant-numeric:tabular-nums}
+.power-timer-track{grid-column:1/-1;height:3px;margin-top:4px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden}
+.power-timer-track i{display:block;height:100%;border-radius:5px;background:#72e9ac;transition:width .18s linear}
+
+.streak-banner{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 52px));left:50%;transform:translate(-50%,-10px) scale(.92);padding:8px 18px;border-radius:999px;background:linear-gradient(110deg,rgba(255,193,48,.96),rgba(255,122,42,.96));color:#2c1404;border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 24px rgba(0,0,0,.28);font-size:13px;font-weight:1000;letter-spacing:1.1px;white-space:nowrap;opacity:0;pointer-events:none;z-index:9;transition:opacity .2s,transform .2s}
+.streak-banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+/* Floating Touch Stick & Notices */
+.touch-stick{position:absolute;z-index:8;width:112px;height:112px;transform:translate(-50%,-50%);pointer-events:none;user-select:none;-webkit-user-select:none;opacity:1}
+.touch-stick-ring{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:rgba(10,47,42,.22);border:2px solid rgba(255,255,255,.78);box-shadow:0 0 0 5px rgba(255,255,255,.08)}
+.touch-stick-knob{width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 16%,#d9fff0 48%,#87d6b0 100%);border:2px solid rgba(255,255,255,.98);box-shadow:0 4px 12px rgba(0,0,0,.3);will-change:transform}
+.notice{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:rgba(6,58,45,.92);border:1px solid rgba(255,255,255,.4);padding:11px 18px;border-radius:14px;font-weight:1000;font-size:13px;letter-spacing:1px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:9;max-width:70vw;white-space:normal;text-align:center}
+.notice.show{opacity:1}
+
+/* Panels & Modals */
+.panel-screen,.modal-screen{position:absolute;inset:0;z-index:10;background:rgba(5,24,23,.68);display:flex;align-items:center;justify-content:center;padding:14px}
+.panel-card{width:min(760px,100%);max-height:min(88dvh,850px);display:flex;flex-direction:column;background:#f7fff9;border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px;background:linear-gradient(110deg,#e3f8eb,#f8fff9);border-bottom:1px solid #dceee2}
+.panel-header small{font-size:9px;letter-spacing:2px;color:#69907c;font-weight:1000}
+.panel-header h2{margin:2px 0 0;font-size:24px;letter-spacing:1px;color:#164f3d}
+.close-button{width:38px;height:38px;border-radius:12px;background:#e3f3e9;color:#285b47;font-size:18px}
+.panel-content{overflow:auto;padding:18px 20px 22px}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.mode-card,.skin-card,.info-card,.reward-card{background:#fff;color:var(--ink);border:1px solid #dceee3;border-radius:16px;padding:14px;box-shadow:0 5px 16px rgba(30,80,55,.06)}
+.mode-card{cursor:pointer;text-align:left;transition:.15s}
+.mode-card.selected{border:2px solid #24b779;background:#edfff3}
+.mode-card .mode-icon{font-size:28px}
+.mode-card h3{margin:6px 0 3px;font-size:14px}
+.mode-card p{margin:0;color:#769084;font-size:11px;line-height:1.5}
+.mode-card .select-hint{font-size:9px;color:#189363;font-weight:1000;margin-top:9px;letter-spacing:1px}
+.panel-action{margin-top:15px}
+.section-label{font-size:10px;letter-spacing:1.5px;font-weight:1000;color:#72907f;margin:4px 0 11px}
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.skin-card{text-align:center;padding:12px 8px;cursor:pointer}
+.skin-card.selected{outline:2px solid #25b779}
+.skin-preview{height:44px;border-radius:14px;margin:0 auto 7px;width:100%;display:grid;place-items:center;overflow:hidden;border:1px solid #e2f0e7}
+.skin-preview-canvas{display:block;width:104px;height:40px;max-width:100%}
+.skin-tag{display:inline-block;margin:2px 0 3px;padding:2px 6px;border-radius:6px;background:#edf7f1;color:#3d725d;font-size:8px;font-weight:1000;letter-spacing:.7px}
+.skin-card b{display:block;font-size:11px}
+.skin-card small{font-size:9px;color:#779182}
+.skin-card button{margin-top:8px;background:#e8f8ee;color:#167950;border-radius:9px;padding:6px 8px;font-size:9px;font-weight:1000}
+.theme-preview{height:24px;border-radius:8px;border:3px solid #dceee3;margin:0 0 8px;background:#92c96b}
+.shop-theme-preview{height:42px;margin-bottom:10px}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.info-card h3{margin:0 0 5px;font-size:13px}
+.info-card p{margin:0;color:#769084;font-size:11px;line-height:1.5}
+.progress{height:7px;border-radius:9px;background:#e4eee7;overflow:hidden;margin:9px 0 5px}
+.progress span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#31c87f,#83dfa9)}
+.claim-button,.small-action{border-radius:10px;padding:9px 12px;background:#168b5e;color:#fff;font-size:10px;font-weight:1000}
+.claim-button:disabled,.small-action:disabled{opacity:.45;cursor:not-allowed}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 3px;border-bottom:1px solid #e6f0e9;font-size:13px;font-weight:800}
+.settings-row input[type=text]{width:48%;border:1px solid #d8e9de;border-radius:9px;padding:8px;color:#174f3d}
+.settings-row select{border:1px solid #d8e9de;border-radius:9px;padding:8px;background:#fff}
+.toggle{width:42px;height:24px;border-radius:20px;background:#b7c7bd;position:relative}
+.toggle:after{content:'';position:absolute;width:18px;height:18px;top:3px;left:3px;border-radius:50%;background:#fff;transition:.15s}
+.toggle.on{background:#20b978}
+.toggle.on:after{left:21px}
+
+/* Game-Over & Rotate Overlay */
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:18px 0}
+.result-cell{border-radius:12px;background:#f0f8f3;padding:10px}
+.result-cell small{display:block;color:#6b8879;font-size:9px;font-weight:1000;letter-spacing:1px}
+.result-cell b{font-size:18px;color:#15553d}
+.modal-card{width:min(400px,100%);background:#f8fff9;border-radius:25px;padding:27px 25px;text-align:center;box-shadow:var(--shadow)}
+.modal-icon{font-size:42px}
+.modal-card h2{font-size:25px;margin:7px 0;color:#14513d}
+.modal-card p{font-size:12px;color:#718b7b;margin:0 0 16px}
+.secondary-button{width:100%;margin-top:12px;padding:14px;border-radius:14px;background:#e8f4ed;color:#28634a;font-weight:1000}
+
+#gameover-screen{overflow-y:auto;overscroll-behavior:contain;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.gameover-card{width:min(420px,100%);max-height:calc(100dvh - 20px);overflow-y:auto;display:flex;flex-direction:column;gap:0}
+.gameover-content{min-width:0}
+.gameover-actions{display:flex;flex-direction:column;gap:0}
+.continue-ad-button{width:100%;min-height:48px;margin:0 0 10px;padding:12px;border-radius:14px;background:linear-gradient(110deg,#397ddc,#2760b8);color:#fff;font-size:12px;font-weight:1000;letter-spacing:.4px;box-shadow:0 5px 0 #174680}
+.continue-ad-button:disabled{opacity:.65;cursor:wait}
+
+.rotate-overlay{position:fixed;inset:0;z-index:15;background:rgba(7,35,30,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+.rotate-card{width:min(340px,100%);background:#f7fff9;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;align-items:center}
+.rotate-icon{font-size:44px}
+.rotate-card b{font-size:18px;color:#14513d}
+.rotate-card span{font-size:12px;color:#628075;line-height:1.45;margin-bottom:6px}
+
+.mobile-toast{position:absolute;z-index:20;bottom:20px;left:50%;transform:translate(-50%,20px);padding:9px 14px;background:#123e34;color:#fff;border-radius:10px;font-size:11px;font-weight:900;opacity:0;transition:.2s;pointer-events:none}
+.mobile-toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:760px){
+  .screen{padding:12px 12px 10px}
+  .menu-content{display:block;min-height:auto;margin:3px auto 14px;max-width:520px}
+  .hero-copy{padding:5px 5px 0;text-align:center}
+  .hero-copy h1{font-size:43px;letter-spacing:-1.5px;margin:5px 0}
+  .hero-copy p{font-size:13px;margin:6px 0}
+  .hero-worm{height:56px;font-size:42px;width:210px;margin:0 auto}
+  .hero-worm span{top:-1px;left:30px}
+  .hero-worm i{font-size:17px}
+  .hero-worm i:nth-child(2){left:75%;top:0}
+  .hero-worm i:nth-child(3){left:89%;top:22px}
+  .hero-worm i:nth-child(4){left:20%;top:25px}
+  .menu-card{padding:13px;border-radius:21px}
+  .menu-grid{grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+  .menu-tile{min-height:66px;border-radius:12px;gap:4px}
+  .menu-tile b{font-size:20px}
+  .menu-tile span{font-size:7px;letter-spacing:0}
+  .play-button{height:52px;font-size:15px}
+  .profile-strip{margin-bottom:10px}
+  .profile-actions{gap:4px}
+  .mini-link{padding:7px 8px;font-size:9px}
+  .site-footer{font-size:8px}
+  .brandbar{height:42px}
+  .brand-mark{width:34px;height:34px}
+  .brandbar b{font-size:12px}
+  .brandbar small{font-size:8px}
+  .hud-left-column{left:max(4px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top));transform:scale(.74)}
+  .live-leaderboard{right:max(4px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top));transform:scale(.74);width:166px}
+  .powerup-hud{width:min(46vw,430px);top:max(5px,env(safe-area-inset-top));gap:3px}
+  .power-badge{min-width:67px;padding:4px 5px;column-gap:3px}
+  .power-name{font-size:7px}
+  .power-time{font-size:8px}
+  .streak-banner{font-size:11px;padding:6px 13px}
+  .panel-card{max-height:90dvh;border-radius:20px}
+  .panel-header{padding:16px}
+  .panel-header h2{font-size:21px}
+  .panel-content{padding:13px}
+  .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mode-card{padding:10px}
+  .mode-card .mode-icon{font-size:23px}
+  .mode-card h3{font-size:12px}
+  .mode-card p{font-size:10px}
+  .skin-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .skin-card{padding:9px 5px}
+  .two-col{grid-template-columns:1fr}
+  .modal-card{padding:22px 17px}
+}
+@media(max-height:700px) and (max-width:760px){
+  .hero-worm{height:35px}
+  .hero-copy h1{font-size:36px}
+  .hero-copy p{margin:3px}
+  .menu-tile{min-height:58px}
+  .menu-card{padding:10px}
+  .brandbar{height:36px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .hud-left-column{left:max(4px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top));transform:scale(.68)}
+  .live-leaderboard{right:max(4px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top));transform:scale(.68);width:162px}
+  .powerup-hud{top:max(4px,env(safe-area-inset-top));width:min(52vw,580px);max-height:34vh}
+  .power-badge{padding:3px 5px;min-width:65px}
+}
+@media(orientation:landscape) and (min-width:600px){
+  #gameover-screen{align-items:center;justify-content:center}
+  .gameover-card{width:min(960px,calc(100vw - 28px));max-height:calc(100dvh - 20px);padding:clamp(14px,2.5vh,26px);display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,230px);grid-template-areas:"summary actions";align-items:center;column-gap:clamp(18px,3vw,34px);text-align:center}
+  .gameover-content{grid-area:summary;min-width:0}
+  .gameover-actions{grid-area:actions;justify-content:center;gap:12px}
+  .gameover-content .modal-icon{font-size:30px;line-height:1.1}
+  .gameover-content h2{font-size:clamp(21px,4vh,30px);margin:5px 0}
+  .gameover-content p{font-size:clamp(10px,1.8vh,13px);margin:0 0 10px}
+  .gameover-content .eyebrow{font-size:9px}
+  .gameover-content .result-grid{margin:10px 0 0;gap:8px}
+  .gameover-content .result-cell{padding:clamp(8px,1.8vh,13px)}
+  .gameover-content .result-cell b{font-size:clamp(16px,2.8vh,22px)}
+  .gameover-actions .play-button,.gameover-actions .continue-ad-button,.gameover-actions .secondary-button{min-height:54px;margin:0;padding:10px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:430px){
+  .gameover-card{padding:10px 16px;column-gap:16px;grid-template-columns:minmax(0,1fr) minmax(165px,205px)}
+  .gameover-content .modal-icon{display:none}
+  .gameover-content .result-grid{gap:5px;margin-top:6px}
+  .gameover-content .result-cell{padding:6px 8px}
+  .gameover-content .result-cell small{font-size:8px}
+  .gameover-actions{gap:8px}
+  .gameover-actions .play-button,.gameover-actions .continue-ad-button,.gameover-actions .secondary-button{min-height:44px}
+}
+
+  </style>
 </head>
 <body>
   <main id="app">
     <canvas id="game-canvas" aria-label="Worms Battle game arena"></canvas>
 
     <section id="menu-screen" class="screen active">
-      <header class="brandbar"><div class="brand-mark">G</div><div><b>GAMERKIE</b><small>ARCADE UNIVERSE</small></div><button class="icon-button sound-toggle" id="menu-sound" aria-label="Toggle sound">🔊</button></header>
+      <header class="brandbar"><div class="brand-mark">G</div><div><b>GAMERKIE PRESENT</b><small>ARCADE UNIVERSE</small></div><button class="icon-button sound-toggle" id="menu-sound" aria-label="Toggle sound">🔊</button></header>
       <div class="menu-content">
-        <div class="hero-copy"><div class="eyebrow">THE ULTIMATE WORM ARENA</div><h1>WORMS <span>BATTLE</span></h1><p>Eat. Grow. Survive. Dominate!</p><div class="hero-worm" aria-hidden="true"><span>🪱</span><i>✨</i><i>🍓</i><i>⭐</i></div></div>
+        <div class="hero-copy"><div class="eyebrow">GAMERKIE PRESENT · ULTRA SPEED WORM ARENA</div><h1>WORMS <span>BATTLE</span></h1><p>Eat. Grow. Survive. Dominate!</p><div class="hero-worm" aria-hidden="true"><span>🪱</span><i>✨</i><i>🍓</i><i>👑</i></div></div>
         <div class="menu-card">
           <div class="profile-strip"><div class="avatar">🐛</div><div class="profile-name"><b id="menu-username">Player</b><small><span id="menu-level">LEVEL 1</span> · <span id="menu-coins">250</span> 🪙</small></div><div class="profile-actions"><button class="mini-link" data-view="profile">PROFILE ↗</button></div></div>
           <button class="play-button" id="play-button"><span>▶</span> PLAY NOW</button>
@@ -33,10 +289,10 @@
             <button class="menu-tile" data-view="achievements"><b>🏅</b><span>ACHIEVEMENTS</span></button>
             <button class="menu-tile" data-view="leaderboard"><b>🏆</b><span>LEADERBOARD</span></button>
           </div>
-          <div class="menu-footer"><span>OFFLINE ARENA · AI RIVALS</span><button data-view="settings">⚙ SETTINGS</button></div>
+          <div class="menu-footer"><span>OFFLINE ARENA · SMART AI RIVALS</span><button data-view="settings">⚙ SETTINGS</button></div>
         </div>
       </div>
-      <footer class="site-footer">© 2026 GamerKie · Original arcade experience</footer>
+      <footer class="site-footer">© 2026 GamerKie Present · Original arcade experience</footer>
     </section>
 
     <section id="game-hud" class="game-hud hidden">
@@ -54,12 +310,13 @@
         <div id="live-score-list" class="live-score-list"></div>
       </div>
       <div id="powerup-hud" class="powerup-hud" aria-live="polite" aria-label="Active power-up countdowns"></div>
+      <div id="streak-banner" class="streak-banner" aria-live="polite"></div>
       <div id="touch-stick" class="touch-stick hidden" aria-hidden="true"><div class="touch-stick-ring"><div class="touch-stick-knob"></div></div></div>
       <div id="notice" class="notice"></div>
     </section>
 
     <section id="panel-screen" class="panel-screen hidden" aria-modal="true" role="dialog">
-      <div class="panel-card"><header class="panel-header"><div><small>GAMERKIE · WORMS BATTLE</small><h2 id="panel-title">GAME MODES</h2></div><button id="panel-close" class="close-button" aria-label="Close">✕</button></header><div id="panel-content" class="panel-content"></div></div>
+      <div class="panel-card"><header class="panel-header"><div><small>GAMERKIE PRESENT · WORMS BATTLE</small><h2 id="panel-title">GAME MODES</h2></div><button id="panel-close" class="close-button" aria-label="Close">✕</button></header><div id="panel-content" class="panel-content"></div></div>
     </section>
 
     <section id="pause-screen" class="modal-screen hidden"><div class="modal-card"><div class="modal-icon">⏸️</div><h2>GAME PAUSED</h2><p>Take a breath. The arena is waiting.</p><button id="resume-button" class="play-button">▶ RESUME</button><button id="quit-button" class="secondary-button">QUIT TO MENU</button></div></section>
@@ -68,6 +325,3813 @@
     <div id="rotate-overlay" class="rotate-overlay hidden"><div class="rotate-card"><div class="rotate-icon">📱↻</div><b>ROTATE YOUR DEVICE</b><span>WORMS BATTLE is best played in landscape mode.</span><button id="rotate-continue" class="play-button">CONTINUE</button></div></div>
     <div id="mobile-toast" class="mobile-toast" aria-live="polite"></div>
   </main>
-  <script type="module" src="js/main.js"></script>
+  <script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* === js/config.js === */
+const WORLD = { width: 3200, height: 2400 };
+const FOOD_TYPES = [
+  { name: 'Apple', emoji: '🍎', color: '#f04452', value: 10, weight: 18 },
+  { name: 'Green Apple', emoji: '🍏', color: '#7acb45', value: 12, weight: 12 },
+  { name: 'Orange', emoji: '🍊', color: '#ff9e38', value: 13, weight: 10 },
+  { name: 'Strawberry', emoji: '🍓', color: '#ed4165', value: 14, weight: 10 },
+  { name: 'Banana', emoji: '🍌', color: '#ffd447', value: 16, weight: 10 },
+  { name: 'Cherries', emoji: '🍒', color: '#d92e52', value: 18, weight: 8 },
+  { name: 'Grapes', emoji: '🍇', color: '#8e63c9', value: 20, weight: 7 },
+  { name: 'Candy', emoji: '🍬', color: '#ef75c5', value: 22, weight: 5 },
+  { name: 'Cookie', emoji: '🍪', color: '#c98a4d', value: 24, weight: 4 },
+  { name: 'Donut', emoji: '🍩', color: '#d98c55', value: 26, weight: 4 },
+  { name: 'Chocolate', emoji: '🍫', color: '#8d5b43', value: 28, weight: 3 },
+  { name: 'Cupcake', emoji: '🧁', color: '#e89bc4', value: 30, weight: 4 },
+  { name: 'Watermelon', emoji: '🍉', color: '#58bd70', value: 34, weight: 4 },
+  { name: 'Pizza', emoji: '🍕', color: '#f4b443', value: 38, weight: 2 },
+  { name: 'Burger', emoji: '🍔', color: '#d99545', value: 42, weight: 2 },
+  { name: 'Golden', emoji: '⭐', color: '#ffd335', value: 75, weight: 1 }
+];
+const POWERUPS = [
+  { id: 'magnet', name: 'MAGNET', icon: '🧲', color: '#58baff', duration: 9000, description: 'Pulls nearby food toward you.' },
+  { id: 'speed', name: 'SPEED', icon: '⚡', color: '#fff064', duration: 7000, description: 'Move faster for a short time.' },
+  { id: 'double', name: '2X SCORE', icon: '✖️2', color: '#f5a5ff', duration: 12000, description: 'Double points from food.' },
+  { id: 'food', name: 'FEAST', icon: '🍉', color: '#77e38d', duration: 10000, description: 'Food gives 2x worm growth.' },
+  { id: 'zoom', name: 'ZOOM OUT', icon: '🔭', color: '#86baff', duration: 9000, description: 'Pull the camera back for a wider arena view.' },
+  { id: 'coin', name: 'COIN MAGNET', icon: '🪙', color: '#ffcc55', duration: 10000, description: 'Collect bonus coins nearby.' },
+  { id: 'shield', name: 'SHIELD', icon: '🛡️', color: '#75dcff', duration: 14000, description: 'Blocks one body collision.' },
+  { id: 'super', name: 'SUPER BOOST', icon: '🚀', color: '#ff9872', duration: 5000, description: 'A powerful speed burst.' },
+  { id: 'xp', name: 'XP BOOST', icon: '💎', color: '#c2a2ff', duration: 12000, description: 'Earn bonus experience.' },
+  { id: 'gold', name: 'GOLDEN FEVER', icon: '👑', color: '#ffd95b', duration: 9000, description: 'More golden food appears.' }
+];
+const SKINS = [
+  ['Classic', 'classic', '#30bd72', '#168c55'], ['Ocean', 'classic', '#35bde8', '#137da6'],
+  ['Sunset', 'stripe', '#ff9b50', '#dd4b62'], ['Candy', 'stripe', '#ff75c8', '#9b67d9'],
+  ['Lemon', 'classic', '#f5df48', '#b6a42e'], ['Lavender', 'classic', '#b69aff', '#755fbd'],
+  ['Ruby', 'stripe', '#f24a61', '#a9284b'], ['Mint', 'classic', '#8be4ba', '#37a77e'],
+  ['Neon', 'glow', '#7cf4ff', '#4d70ff'], ['Rainbow', 'rainbow', '#ff6e9d', '#53d8c8'],
+  ['Fire', 'glow', '#ffad42', '#f04437'], ['Ice', 'glow', '#d3faff', '#62b4ed'],
+  ['Galaxy', 'galaxy', '#a78bfa', '#43318e'], ['Robot', 'stripe', '#a5b5c5', '#536477'],
+  ['Dragon', 'stripe', '#78c85c', '#286e3b'], ['Gold', 'glow', '#ffe17a', '#c78a22'],
+  ['Shadow', 'classic', '#6e718b', '#303244'], ['Toxic', 'glow', '#a5eb42', '#4a9d35'],
+  ['Bubblegum', 'stripe', '#ffb5da', '#ed6a9f'], ['Citrus', 'stripe', '#c7ee4f', '#fa9d37'],
+  ['Royal', 'galaxy', '#8e7bff', '#e7c2ff'], ['Arctic', 'stripe', '#a7ecf4', '#4e9cbf'],
+  ['Lava', 'glow', '#ff7447', '#8d2c31'], ['Pixel', 'stripe', '#79d6c5', '#3a847e'],
+  ['Leopard', 'spots', '#e3b46f', '#79512d'], ['Zebra', 'stripe', '#f2f2f2', '#414b59'],
+  ['Comet', 'galaxy', '#f5a8ff', '#4f8ae8'], ['Emerald', 'glow', '#77e4a4', '#167b58'],
+  ['Phantom', 'glow', '#9b95ce', '#4e436e'], ['Legend', 'galaxy', '#ffe68b', '#e66ca7']
+].map((s, i) => ({ id: i, name: s[0], pattern: s[1], a: s[2], b: s[3], price: i < 4 ? 0 : 100 + i * 65 }));
+const MODES = [
+  { id: 'classic', name: 'Classic Endless', icon: '♾️', desc: 'Grow, hunt and survive. No time limit.' },
+  { id: 'battle', name: 'Battle Royale', icon: '🏆', desc: 'The arena shrinks. Be the last worm alive.' },
+  { id: 'time', name: 'Time Challenge', icon: '⏱️', desc: 'Collect as much as you can in 3 minutes.' },
+  { id: 'giant', name: 'Giant Worm', icon: '🐉', desc: 'Start huge and face tougher rivals.' },
+  { id: 'survival', name: 'Survival Challenge', icon: '🔥', desc: 'Danger rises as the match continues.' }
+];
+const BOT_NAMES = ['Alex', 'Sophia', 'Ethan', 'Olivia', 'Liam', 'Emma', 'Noah', 'Ava', 'Lucas', 'Mia', 'Mason', 'Isabella', 'Leo', 'Amelia', 'James', 'Harper', 'Benjamin', 'Evelyn', 'Elijah', 'Charlotte', 'Henry', 'Abigail', 'Daniel', 'Emily', 'Jack', 'Ella', 'Logan', 'Scarlett', 'Aiden', 'Grace', 'Matthew', 'Chloe', 'Owen', 'Lily', 'Samuel', 'Aria', 'Sebastian', 'Nora', 'David', 'Zoe', 'Joseph', 'Layla', 'Wyatt', 'Riley', 'Julian', 'Hannah', 'Gabriel', 'Lucy', 'Isaac', 'Stella', 'Caleb', 'Maya', 'Nathan', 'Ellie', 'Ryan', 'Sofia', 'Aaron', 'Leah', 'Dylan', 'Aurora'];
+const THEMES = [
+  { id: 'meadow', name: 'Meadow', icon: '🌿', desc: 'Fresh green grassy arena.', bg: '#92c96b', grid: '#a8d980', price: 0 },
+  { id: 'ocean', name: 'Ocean Floor', icon: '🌊', desc: 'Deep aqua seabed atmosphere.', bg: '#469eaa', grid: '#62b5bd', price: 450 },
+  { id: 'night', name: 'Moonlight', icon: '🌙', desc: 'Cool midnight neon arena.', bg: '#263b58', grid: '#344d6e', price: 700 },
+  { id: 'candyland', name: 'Candyland', icon: '🍬', desc: 'Sweet pastel berry arena.', bg: '#d58bbd', grid: '#e7a6d0', price: 900 },
+  { id: 'desert', name: 'Golden Desert', icon: '🏜️', desc: 'Warm sunlit dune arena.', bg: '#d6b36d', grid: '#e7c989', price: 1100 }
+];
+
+/* === js/logic.js === */
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+function displayText(value) {
+  const source = String(value ?? '').replace(/<[^>]*>/g, '');
+  return source.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (match, entity) => {
+    const key = entity.toLowerCase();
+    if (key === 'amp') return '&';
+    if (key === 'lt') return '<';
+    if (key === 'gt') return '>';
+    if (key === 'quot') return '"';
+    if (key === 'apos') return "'";
+    const code = key.startsWith('#x') ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+    try { return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ''; }
+    catch { return ''; }
+  });
+}
+// Guarantees no raw hex/rgb color codes can ever appear as visible UI names.
+function safeDisplayName(value, fallback = 'Classic') {
+  const clean = displayText(value).replace(/#[0-9a-f]{3,8}\b/gi, '').replace(/rgba?\([^)]*\)/gi, '').trim();
+  return clean || fallback;
+}
+const clampZoom = value => clamp(Number(value) || 1, 0.65, 1.65);
+const spawnProtectionRemaining = (worm, elapsed) => Math.max(0, (worm?.spawnProtectedUntil || 0) - elapsed);
+const canWormsCollide = (a, b, elapsed) => spawnProtectionRemaining(a, elapsed) <= 0 && spawnProtectionRemaining(b, elapsed) <= 0;
+const getTouchControlSide = (clientX, left, width) => clientX < left + width / 2 ? 'steer' : 'boost';
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const normalizeAngle = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
+const angleTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+const angleLerp = (from, to, amount) => from + normalizeAngle(to - from) * amount;
+const circleHit = (a, b, padding = 0) => distance(a, b) < (a.r || 0) + (b.r || 0) + padding;
+const random = (min, max, rng = Math.random) => min + (max - min) * rng();
+const formatNumber = value => Math.floor(value || 0).toLocaleString('en-IN');
+
+// Unified AAA Popular-Game Growth Formulas:
+// Length AND thickness both scale smoothly and solely from worm.mass (never desynced on boost!).
+const MIN_WORM_MASS = 35;
+const STARTER_WORM_MASS = 50;
+const MASS_PER_FOOD_POINT = 1;
+const foodMassGain = (value, multiplier = 1) => Math.max(0, Number(value) || 0) * MASS_PER_FOOD_POINT * Math.max(0, Number(multiplier) || 0);
+
+// Smooth power-law thickness: starter (50) = 13.2px, 500 = 20.1px, 2000 = 27.2px, 10000 = 41.1px, max = 44px.
+const wormRadiusForMass = mass => clamp(9.5 + Math.pow(Math.max(0, (Number(mass) || 0) - 25), 0.36) * 1.15, 11, 44);
+
+// Smooth power-law length: starter (50) = 21 segs, 500 = 43 segs, 2000 = 74 segs, 10000 = 148 segs, max = 240 segs.
+const segmentsForMass = mass => clamp(Math.floor(11 + Math.pow(Math.max(0, Number(mass) || 0), 0.48) * 1.65), 14, 240);
+
+// Exact trail-index stride between adjacent visual body segments (shared by render, collision, and death drops).
+const segmentStrideForRadius = radius => clamp(((Number(radius) || 12) * 0.52) / 4, 1.8, 5.8);
+
+const newWormSpawnMass = (roll = Math.random()) => {
+  const r = clamp(Number(roll) || 0, 0, 1);
+  if (r < 0.62) return Math.round(40 + (r / 0.62) * 110);          // 40..150 starter bots
+  if (r < 0.88) return Math.round(160 + ((r - 0.62) / 0.26) * 340); // 160..500 mid rivals
+  return Math.round(520 + ((r - 0.88) / 0.12) * 680);               // 520..1200 boss rivals
+};
+
+const rewardedAdCompleted = result => result === true || result?.rewarded === true;
+
+function weightedPick(items, rng = Math.random) {
+  const total = items.reduce((sum, item) => sum + item.weight, 0);
+  let roll = rng() * total;
+  for (const item of items) { roll -= item.weight; if (roll <= 0) return item; }
+  return items[items.length - 1];
+}
+
+function makeDefaultSave() {
+  return {
+    version: 1, username: 'Player', coins: 250, xp: 0, selectedSkin: 0, unlockedSkins: [0, 1, 2, 3],
+    selectedTheme: 'meadow', unlockedThemes: ['meadow'], gamesPlayed: 0, totalFood: 0, totalKills: 0,
+    bestScore: 0, longestWorm: 0, bestTime: 0, totalScore: 0, missions: {}, achievements: [],
+    lastDailyClaim: '', dailyStreak: 0, settings: { sound: true, music: true, quality: 'auto', joystick: true },
+    workshop: { foodStyle: 'classic', particles: true, emoji: '😎' }
+  };
+}
+
+// Samples the dead worm's EXACT visible body silhouette (head-to-tail curve, thickness, and taper)
+// so death food forms a dense, juicy ribbon matching the dead worm's exact shape and size!
+function trailFoodPositions(worm, count) {
+  if (!worm || count <= 0) return [];
+  const r = worm.r || wormRadiusForMass(worm.mass || STARTER_WORM_MASS);
+  const segs = segmentsForMass(worm.mass || STARTER_WORM_MASS);
+  const stride = segmentStrideForRadius(r);
+  const positions = [];
+
+  const hasRing = Boolean(worm._rx && worm._rLen > 0);
+  const trail = Array.isArray(worm.trail) ? worm.trail : [];
+  const totalAvailable = hasRing ? worm._rLen : trail.length;
+  if (!totalAvailable) return [];
+
+  // Clamp sampling strictly to the worm's VISIBLE body length (never beyond the tail tip!)
+  const visibleMaxIdx = Math.min(totalAvailable - 1, Math.max(1, Math.round((segs - 1) * stride)));
+  const getPt = idx => {
+    const clamped = clamp(idx, 0, totalAvailable - 1);
+    if (hasRing) {
+      const slot = (worm._rHead + clamped) & worm._rMask;
+      return { x: worm._rx[slot], y: worm._ry[slot] };
+    }
+    return trail[clamped];
+  };
+
+  // Multi-lane perpendicular spread scales with worm thickness (thin worm = clean ribbon, fat giant = thick juicy carpet)
+  const lanes = r >= 28 ? [-0.56, -0.2, 0.2, 0.56] : (r >= 17 ? [-0.38, 0, 0.38] : [-0.18, 0.18]);
+  const denom = Math.max(1, count - 1);
+
+  for (let i = 0; i < count; i++) {
+    const pct = i / denom; // 0 = head, 1 = tail tip
+    const rawIdx = Math.round(pct * visibleMaxIdx);
+    const p = getPt(rawIdx);
+    const pPrev = getPt(Math.max(0, rawIdx - 2));
+    const pNext = getPt(Math.min(visibleMaxIdx, rawIdx + 2));
+
+    let tx = pNext.x - pPrev.x;
+    let ty = pNext.y - pPrev.y;
+    const tLen = Math.hypot(tx, ty);
+    if (tLen > 0.001) { tx /= tLen; ty /= tLen; }
+    else { tx = Math.cos(worm.angle || 0); ty = Math.sin(worm.angle || 0); }
+
+    // Perpendicular normal vector across worm width
+    const nx = -ty;
+    const ny = tx;
+    const taper = pct > 0.84 ? 0.58 + ((1 - pct) / 0.16) * 0.42 : 1;
+    const lane = lanes[i % lanes.length];
+    const jitter = ((i * 37) % 11 - 5) * 0.025;
+    const lateral = (lane + jitter) * r * taper;
+
+    positions.push({
+      x: p.x + nx * lateral,
+      y: p.y + ny * lateral,
+      taper,
+      pct
+    });
+  }
+  return positions;
+}
+
+/* === js/storage.js === */
+const KEY = 'gamerkie-worms-battle-save-v1';
+function loadSave() {
+  const base = makeDefaultSave();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return base;
+    const merged = {...base, ...parsed};
+    merged.settings = {...base.settings, ...(parsed.settings || {})};
+    merged.workshop = {...base.workshop, ...(parsed.workshop || {})};
+    if (!Array.isArray(merged.unlockedSkins)) merged.unlockedSkins = [0];
+    if (!Array.isArray(merged.unlockedThemes)) merged.unlockedThemes = ['meadow'];
+    if (!Array.isArray(merged.achievements)) merged.achievements = [];
+    return merged;
+  } catch (error) {
+    console.warn('Save data could not be loaded; using a fresh profile.', error);
+    return base;
+  }
+}
+function saveData(data) {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+  catch (error) { console.warn('Save failed (storage may be full or disabled).', error); return false; }
+}
+function localDayKey(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+}
+function claimDaily(save, date = new Date()) {
+  const today = localDayKey(date);
+  if (save.lastDailyClaim === today) return {ok:false, reason:'already'};
+  const yesterday = new Date(date); yesterday.setDate(yesterday.getDate()-1);
+  save.dailyStreak = save.lastDailyClaim === localDayKey(yesterday) ? (save.dailyStreak % 14) + 1 : 1;
+  save.lastDailyClaim = today;
+  const reward = {coins: 60 + save.dailyStreak * 20, xp: 40 + save.dailyStreak * 10, day:save.dailyStreak};
+  save.coins += reward.coins; save.xp += reward.xp;
+  saveData(save);
+  return {ok:true,reward};
+}
+
+/* === js/spatial.js === */
+// Zero-GC uniform spatial hash for high-speed food, power-up, and AI queries.
+const CELL_OFFSET = 32768;
+const CELL_STRIDE = 65536;
+
+class SpatialHash {
+  constructor(cellSize = 220) {
+    this.cellSize = Math.max(16, Number(cellSize) || 220);
+    this.invCellSize = 1 / this.cellSize;
+    this.cells = new Map();
+    this.activeKeys = [];
+    this.items = [];
+  }
+
+  key(x, y) {
+    const cx = Math.floor(x * this.invCellSize);
+    const cy = Math.floor(y * this.invCellSize);
+    return (cx + CELL_OFFSET) * CELL_STRIDE + (cy + CELL_OFFSET);
+  }
+
+  clear() {
+    for (let i = 0; i < this.activeKeys.length; i++) {
+      const bucket = this.cells.get(this.activeKeys[i]);
+      if (bucket) bucket.length = 0;
+    }
+    this.activeKeys.length = 0;
+    this.items.length = 0;
+    // Periodically prevent map growth if world coords ever shifted wildly.
+    if (this.cells.size > 2048) this.cells.clear();
+  }
+
+  insert(item) {
+    if (!item || !Number.isFinite(item.x) || !Number.isFinite(item.y)) return;
+    const k = this.key(item.x, item.y);
+    let bucket = this.cells.get(k);
+    if (!bucket) {
+      bucket = [];
+      this.cells.set(k, bucket);
+    }
+    if (bucket.length === 0) this.activeKeys.push(k);
+    bucket.push(item);
+    this.items.push(item);
+  }
+
+  rebuild(items = []) {
+    this.clear();
+    for (let i = 0; i < items.length; i++) this.insert(items[i]);
+    return this;
+  }
+
+  query(x, y, radius = this.cellSize, out = []) {
+    out.length = 0;
+    const inv = this.invCellSize;
+    const minX = Math.floor((x - radius) * inv);
+    const maxX = Math.floor((x + radius) * inv);
+    const minY = Math.floor((y - radius) * inv);
+    const maxY = Math.floor((y + radius) * inv);
+    const r2 = radius * radius;
+    for (let cy = minY; cy <= maxY; cy++) {
+      const yPart = cy + CELL_OFFSET;
+      for (let cx = minX; cx <= maxX; cx++) {
+        const bucket = this.cells.get((cx + CELL_OFFSET) * CELL_STRIDE + yPart);
+        if (!bucket || bucket.length === 0) continue;
+        for (let i = 0; i < bucket.length; i++) {
+          const item = bucket[i];
+          const dx = item.x - x;
+          const dy = item.y - y;
+          if (dx * dx + dy * dy <= r2) out.push(item);
+        }
+      }
+    }
+    return out;
+  }
+
+  queryNearest(x, y, radius = this.cellSize, filterFn = null) {
+    const inv = this.invCellSize;
+    const minX = Math.floor((x - radius) * inv);
+    const maxX = Math.floor((x + radius) * inv);
+    const minY = Math.floor((y - radius) * inv);
+    const maxY = Math.floor((y + radius) * inv);
+    let best = null;
+    let bestD2 = radius * radius;
+    for (let cy = minY; cy <= maxY; cy++) {
+      const yPart = cy + CELL_OFFSET;
+      for (let cx = minX; cx <= maxX; cx++) {
+        const bucket = this.cells.get((cx + CELL_OFFSET) * CELL_STRIDE + yPart);
+        if (!bucket || bucket.length === 0) continue;
+        for (let i = 0; i < bucket.length; i++) {
+          const item = bucket[i];
+          if (filterFn && !filterFn(item)) continue;
+          const dx = item.x - x;
+          const dy = item.y - y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 <= bestD2) {
+            bestD2 = d2;
+            best = item;
+          }
+        }
+      }
+    }
+    return best;
+  }
+}
+
+/* === js/food.js === */
+function createFood(x, y, type, phase = Math.random() * Math.PI * 2) {
+  return { x, y, r: type.value > 35 ? 12 : 7 + Math.min(5, type.value / 12), type, phase };
+}
+function getWormMouthPoint(worm) {
+  const offset = Math.max(8, (worm.r || 12) * 0.9);
+  return { x: worm.x + Math.cos(worm.angle || 0) * offset, y: worm.y + Math.sin(worm.angle || 0) * offset };
+}
+function foodAttract(food, target, radius, strength = 0.04) {
+  const dx = target.x - food.x;
+  const dy = target.y - food.y;
+  const d2 = dx * dx + dy * dy;
+  if (d2 >= radius * radius) return Math.sqrt(d2);
+  const d = Math.sqrt(d2);
+  if (d > 18) {
+    food.x += dx * strength;
+    food.y += dy * strength;
+  }
+  return d;
+}
+
+/* === js/powerups.js === */
+function activatePowerup(worm, powerup, elapsed) {
+  worm.powerups[powerup.id] = elapsed + powerup.duration / 1000;
+  return worm.powerups[powerup.id];
+}
+function expirePowerups(worm, elapsed) {
+  for (const id of Object.keys(worm.powerups)) {
+    if (worm.powerups[id] && worm.powerups[id] <= elapsed) delete worm.powerups[id];
+  }
+}
+function powerupIsActive(worm, id, elapsed) {
+  return Boolean(worm?.powerups?.[id] > elapsed);
+}
+
+function getPowerupTimeLeft(expiry, elapsed) {
+  return Math.max(0, Math.ceil(Number(expiry) - Number(elapsed)));
+}
+
+/* === js/particles.js === */
+function createParticleBurst(x, y, color, count = 8) {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const angle = random(0, Math.PI * 2);
+    const speed = random(35, 165);
+    const life = random(0.32, 0.72);
+    out.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life, max: 0.72, color, r: random(2, 4.8) });
+  }
+  return out;
+}
+function stepParticles(particles, dt) {
+  let i = particles.length;
+  const drag = Math.pow(0.08, Math.max(0, dt));
+  while (i-- > 0) {
+    const p = particles[i];
+    p.life -= dt;
+    if (p.life <= 0) {
+      const last = particles.pop();
+      if (i < particles.length) particles[i] = last;
+      continue;
+    }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= drag;
+    p.vy *= drag;
+  }
+}
+
+/* === js/missions.js === */
+const MISSIONS = [
+  {id:'food25',name:'Snack Attack',desc:'Collect 25 food items in one match.',target:25,key:'food',reward:60},
+  {id:'score500',name:'Growing Strong',desc:'Score 500 points in one match.',target:500,key:'score',reward:80},
+  {id:'survive60',name:'Stay Alive',desc:'Survive for 60 seconds.',target:60,key:'time',reward:90},
+  {id:'kill1',name:'Predator',desc:'Eliminate 1 rival worm.',target:1,key:'kills',reward:100},
+  {id:'mass80',name:'Big Appetite',desc:'Reach 80 worm segments.',target:80,key:'length',reward:100},
+  {id:'power3',name:'Power Collector',desc:'Collect 3 power-ups in a match.',target:3,key:'powerups',reward:90}
+];
+
+/* === js/achievements.js === */
+const ACHIEVEMENTS = [
+  {id:'first',name:'First Meal',icon:'🍎',desc:'Collect your first 10 food items.',goal:10,key:'totalFood',reward:50},
+  {id:'feeder',name:'Food Hunter',icon:'🍇',desc:'Collect 500 food items in total.',goal:500,key:'totalFood',reward:150},
+  {id:'survivor',name:'Survivor',icon:'⏱️',desc:'Survive for 5 minutes in a single run.',goal:300,key:'bestTime',reward:120},
+  {id:'giant',name:'Giant Worm',icon:'🐉',desc:'Reach a body length of 100 segments.',goal:100,key:'longestWorm',reward:200},
+  {id:'destroyer',name:'Worm Destroyer',icon:'💥',desc:'Eliminate 10 rival worms.',goal:10,key:'totalKills',reward:180},
+  {id:'champion',name:'Arena Champion',icon:'🏆',desc:'Reach a score of 5,000 in one run.',goal:5000,key:'bestScore',reward:250},
+  {id:'legend',name:'Legendary Worm',icon:'👑',desc:'Play 50 arena matches.',goal:50,key:'gamesPlayed',reward:300}
+];
+
+/* === js/shop.js === */
+function purchaseSkin(save, skin) {
+  if (!save || !skin || !Array.isArray(save.unlockedSkins)) return 'insufficient';
+  if (save.unlockedSkins.includes(skin.id)) { save.selectedSkin = skin.id; return 'equipped'; }
+  const price = Math.max(0, Number(skin.price) || 0);
+  if ((Number(save.coins) || 0) < price) return 'insufficient';
+  save.coins -= price; save.unlockedSkins.push(skin.id); save.selectedSkin = skin.id;
+  return 'purchased';
+}
+function purchaseTheme(save, theme) {
+  if (!save || !theme || !Array.isArray(save.unlockedThemes)) return 'insufficient';
+  if (save.unlockedThemes.includes(theme.id)) { save.selectedTheme = theme.id; return 'owned'; }
+  const price = Math.max(0, Number(theme.price) || 0);
+  if ((Number(save.coins) || 0) < price) return 'insufficient';
+  save.coins -= price; save.unlockedThemes.push(theme.id); save.selectedTheme = theme.id;
+  return 'purchased';
+}
+
+/* === js/camera.js === */
+class Camera {
+  constructor() {
+    this.x = 0;
+    this.y = 0;
+    this.shake = 0;
+    this.shakeX = 0;
+    this.shakeY = 0;
+  }
+
+  addShake(amount = 6) {
+    this.shake = Math.min(18, Math.max(this.shake, amount));
+  }
+
+  stepShake(dt) {
+    if (this.shake > 0.15) {
+      this.shakeX = (Math.random() * 2 - 1) * this.shake;
+      this.shakeY = (Math.random() * 2 - 1) * this.shake;
+      this.shake *= Math.pow(0.015, Math.max(0, dt));
+    } else {
+      this.shake = 0;
+      this.shakeX = 0;
+      this.shakeY = 0;
+    }
+  }
+
+  follow(target, canvas, world, dt, zoom = 1) {
+    const desiredX = target.x;
+    const desiredY = target.y;
+    const smooth = 1 - Math.pow(0.001, dt);
+    this.x += (desiredX - this.x) * smooth;
+    this.y += (desiredY - this.y) * smooth;
+    // Canvas backing dimensions include devicePixelRatio; camera framing must use CSS pixels.
+    const viewportWidth = canvas.clientWidth || canvas.width;
+    const viewportHeight = canvas.clientHeight || canvas.height;
+    const halfW = viewportWidth / (2 * zoom);
+    const halfH = viewportHeight / (2 * zoom);
+    this.x = halfW * 2 >= world.width ? world.width / 2 : clamp(this.x, halfW, world.width - halfW);
+    this.y = halfH * 2 >= world.height ? world.height / 2 : clamp(this.y, halfH, world.height - halfH);
+    this.stepShake(dt);
+  }
+}
+
+/* === js/collision.js === */
+// Ultra-fast collision detection synced to each worm's exact visible body length.
+function computeWormBounds(worm) {
+  if (!worm) return null;
+  const pad = (worm.r || 12) + 8;
+  let minX = worm.x - pad;
+  let maxX = worm.x + pad;
+  let minY = worm.y - pad;
+  let maxY = worm.y + pad;
+  let len = 0;
+
+  if (worm._rx && worm._rLen > 0) {
+    const rx = worm._rx;
+    const ry = worm._ry;
+    const head = worm._rHead;
+    const mask = worm._rMask;
+    len = Math.min(worm._rLen, worm._visLen || worm._rLen);
+    for (let i = 0; i < len; i += 4) {
+      const s = (head + i) & mask;
+      const x = rx[s], y = ry[s];
+      if (x - pad < minX) minX = x - pad;
+      if (x + pad > maxX) maxX = x + pad;
+      if (y - pad < minY) minY = y - pad;
+      if (y + pad > maxY) maxY = y + pad;
+    }
+    const last = (head + Math.max(0, len - 1)) & mask;
+    const lx = rx[last], ly = ry[last];
+    if (lx - pad < minX) minX = lx - pad;
+    if (lx + pad > maxX) maxX = lx + pad;
+    if (ly - pad < minY) minY = ly - pad;
+    if (ly + pad > maxY) maxY = ly + pad;
+  } else if (worm.trail && worm.trail.length) {
+    const trail = worm.trail;
+    len = trail.length;
+    for (let i = 0; i < len; i += 4) {
+      const p = trail[i];
+      if (p.x - pad < minX) minX = p.x - pad;
+      if (p.x + pad > maxX) maxX = p.x + pad;
+      if (p.y - pad < minY) minY = p.y - pad;
+      if (p.y + pad > maxY) maxY = p.y + pad;
+    }
+    const last = trail[len - 1];
+    if (last) {
+      if (last.x - pad < minX) minX = last.x - pad;
+      if (last.x + pad > maxX) maxX = last.x + pad;
+      if (last.y - pad < minY) minY = last.y - pad;
+      if (last.y + pad > maxY) maxY = last.y + pad;
+    }
+  }
+
+  const b = worm._bounds || (worm._bounds = { minX: 0, maxX: 0, minY: 0, maxY: 0, trailLen: 0 });
+  b.minX = minX;
+  b.maxX = maxX;
+  b.minY = minY;
+  b.maxY = maxY;
+  b.trailLen = len;
+  return b;
+}
+
+function bodyHitsTrail(head, owner) {
+  if (!head || !owner || head === owner || (head.id && owner.id && head.id === owner.id)) return false;
+
+  const headR = head.r || 12;
+  const ownerR = owner.r || 12;
+  const hitR = headR + ownerR * 0.78;
+  const hitR2 = hitR * hitR;
+  const hx = head.x;
+  const hy = head.y;
+
+  if (owner._rx && owner._rLen >= 5) {
+    const len = Math.min(owner._rLen, owner._visLen || owner._rLen);
+    const b = owner._bounds;
+    if (b && b.trailLen === len) {
+      if (hx + headR < b.minX || hx - headR > b.maxX ||
+          hy + headR < b.minY || hy - headR > b.maxY) {
+        return false;
+      }
+    }
+    const rx = owner._rx;
+    const ry = owner._ry;
+    const rh = owner._rHead;
+    const mask = owner._rMask;
+    for (let i = 4; i < len; i += 2) {
+      const s = (rh + i) & mask;
+      const dx = hx - rx[s];
+      const dy = hy - ry[s];
+      if (dx * dx + dy * dy < hitR2) return true;
+    }
+    return false;
+  }
+
+  const trail = owner.trail;
+  if (!trail || trail.length < 5) return false;
+  const b = owner._bounds;
+  if (b && b.trailLen === trail.length) {
+    if (hx + headR < b.minX || hx - headR > b.maxX ||
+        hy + headR < b.minY || hy - headR > b.maxY) {
+      return false;
+    }
+  }
+  for (let i = 4; i < trail.length; i += 2) {
+    const point = trail[i];
+    const dx = hx - point.x;
+    const dy = hy - point.y;
+    if (dx * dx + dy * dy < hitR2) return true;
+  }
+  return false;
+}
+
+function headsCollide(a, b) {
+  if (!a || !b || a === b || (a.id && b.id && a.id === b.id)) return 'none';
+  const ra = a.r || 12;
+  const rb = b.r || 12;
+  const hitR = (ra + rb) * 0.72;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const d2 = dx * dx + dy * dy;
+  if (d2 >= hitR * hitR) return 'none';
+
+  const powerA = (a.mass || 40) * (a.boosting ? 1.16 : 1);
+  const powerB = (b.mass || 40) * (b.boosting ? 1.16 : 1);
+  if (powerA > powerB * 1.12) return 'b';
+  if (powerB > powerA * 1.12) return 'a';
+
+  const dist = Math.sqrt(d2) || 1;
+  const nx = dx / dist;
+  const ny = dy / dist;
+  const alignA = Math.cos(a.angle || 0) * nx + Math.sin(a.angle || 0) * ny;
+  const alignB = -(Math.cos(b.angle || 0) * nx + Math.sin(b.angle || 0) * ny);
+  if (alignA - alignB > 0.25) return 'b';
+  if (alignB - alignA > 0.25) return 'a';
+  return 'both';
+}
+
+function touchesWorldWall(worm, world, margin = 24) {
+  return worm.x <= margin || worm.y <= margin ||
+    worm.x >= world.width - margin || worm.y >= world.height - margin;
+}
+
+/* === js/worm.js === */
+const TRAIL_STEP = 4;
+const RING_CAP = 2048;
+const RING_MASK = RING_CAP - 1;
+const BOT_ROLES = ['hunter', 'scavenger', 'opportunist', 'cautious'];
+
+const SEG_SIZE = 64;
+const SEG_HALF = 32;
+const SEG_RADIUS = 24;
+const SKIN_SPRITES = new Map();
+let RAINBOW_SPRITES = null;
+let CROWN_SPRITE = null;
+
+function makeSegmentSprite(fillColor, spot = false) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = SEG_SIZE;
+  c.height = SEG_SIZE;
+  const g = c.getContext('2d');
+  g.translate(SEG_HALF, SEG_HALF);
+
+  g.beginPath();
+  g.arc(0, 4.5, SEG_RADIUS * 0.96, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(10,32,25,0.16)';
+  g.fill();
+
+  g.beginPath();
+  g.arc(0, 0, SEG_RADIUS, 0, Math.PI * 2);
+  g.fillStyle = fillColor;
+  g.fill();
+  g.lineWidth = 3.2;
+  g.strokeStyle = 'rgba(18,42,34,0.34)';
+  g.stroke();
+
+  g.beginPath();
+  g.arc(-SEG_RADIUS * 0.28, -SEG_RADIUS * 0.32, SEG_RADIUS * 0.32, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(255,255,255,0.28)';
+  g.fill();
+
+  if (spot) {
+    g.beginPath();
+    g.arc(SEG_RADIUS * 0.22, 0, SEG_RADIUS * 0.23, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(65,42,25,0.46)';
+    g.fill();
+  }
+  return c;
+}
+
+function getSkinPaletteSprites(skin) {
+  if (typeof document === 'undefined') return null;
+  if (skin.pattern === 'rainbow') {
+    if (!RAINBOW_SPRITES) {
+      RAINBOW_SPRITES = Array.from({ length: 24 }, (_, i) =>
+        makeSegmentSprite(`hsl(${i * 15} 88% 62%)`, false)
+      );
+    }
+    return RAINBOW_SPRITES;
+  }
+  const key = `${skin.pattern}:${skin.a}:${skin.b}`;
+  let entry = SKIN_SPRITES.get(key);
+  if (!entry) {
+    entry = {
+      a: makeSegmentSprite(skin.a, false),
+      b: makeSegmentSprite(skin.b, false),
+      accent: skin.pattern === 'galaxy' ? makeSegmentSprite('#fff1be', false)
+        : skin.pattern === 'glow' ? makeSegmentSprite('#fff4a3', false)
+        : skin.pattern === 'spots' ? makeSegmentSprite(skin.b, true)
+        : null
+    };
+    SKIN_SPRITES.set(key, entry);
+  }
+  return entry;
+}
+
+function getSkinColorForIndex(skin, index) {
+  if (!skin) return '#ffe16e';
+  if (skin.pattern === 'rainbow') return `hsl(${(index * 24) % 360} 88% 62%)`;
+  if (skin.pattern === 'galaxy') return index % 4 === 0 ? '#fff1be' : (index % 2 ? skin.a : skin.b);
+  if (skin.pattern === 'glow') return index % 3 === 0 ? '#fff4a3' : (index % 2 ? skin.a : skin.b);
+  if (skin.pattern === 'stripe') return index % 3 === 0 ? skin.b : skin.a;
+  if (skin.pattern === 'spots') return index % 4 === 0 ? skin.b : skin.a;
+  return index % 5 === 0 ? skin.b : skin.a;
+}
+
+function getCrownSprite() {
+  if (typeof document === 'undefined') return null;
+  if (!CROWN_SPRITE) {
+    const c = document.createElement('canvas');
+    c.width = 40;
+    c.height = 40;
+    const g = c.getContext('2d');
+    g.font = '24px system-ui';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('👑', 20, 21);
+    CROWN_SPRITE = c;
+  }
+  return CROWN_SPRITE;
+}
+
+function getNameplateSprite(worm) {
+  if (typeof document === 'undefined') return null;
+  const label = String(worm.name).replace(/[<>]/g, '').slice(0, 18);
+  const styleKey = `${label}|${worm.player ? 1 : 0}|${worm.isLeader ? 1 : 0}`;
+  if (worm._labelCanvas && worm._labelKey === styleKey) return worm._labelCanvas;
+
+  const fontSize = worm.player ? 13 : 12;
+  const c = worm._labelCanvas || document.createElement('canvas');
+  const g = c.getContext('2d');
+  g.font = `800 ${fontSize}px system-ui`;
+  const textW = Math.ceil(g.measureText(label).width);
+  const w = textW + 16;
+  const h = 20;
+  c.width = w;
+  c.height = h;
+  g.font = `800 ${fontSize}px system-ui`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = worm.player ? 'rgba(12,96,62,0.92)' : (worm.isLeader ? 'rgba(160,104,10,0.9)' : 'rgba(18,34,43,0.82)');
+  g.beginPath();
+  if (typeof g.roundRect === 'function') g.roundRect(0, 1, w, h - 2, 8);
+  else g.rect(0, 1, w, h - 2);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.fillText(label, w * 0.5, h * 0.5 + 0.5);
+
+  worm._labelCanvas = c;
+  worm._labelKey = styleKey;
+  return c;
+}
+
+function pushRingHead(worm, x, y, keep) {
+  worm._rHead = (worm._rHead - 1) & RING_MASK;
+  worm._rx[worm._rHead] = x;
+  worm._ry[worm._rHead] = y;
+  if (worm._rLen < keep) worm._rLen++;
+}
+
+function getWormTailPoint(worm) {
+  if (worm._rx && worm._rLen > 0) {
+    const idx = Math.min(worm._rLen - 1, Math.max(0, (worm._visLen || worm._rLen) - 1));
+    const slot = (worm._rHead + idx) & worm._rMask;
+    return { x: worm._rx[slot], y: worm._ry[slot] };
+  }
+  const t = worm.trail;
+  if (t && t.length) return t[t.length - 1];
+  return { x: worm.x - Math.cos(worm.angle || 0) * 20, y: worm.y - Math.sin(worm.angle || 0) * 20 };
+}
+
+function createWorm({ x, y, angle = 0, name = 'Worm', skin, player = false, mass = STARTER_WORM_MASS, ai = 0 }) {
+  const baseSpeed = player ? 150 : 122 + Math.random() * 26;
+  const r = wormRadiusForMass(mass);
+  const segs = segmentsForMass(mass);
+  const stride = segmentStrideForRadius(r);
+  const visLen = Math.min(RING_CAP - 8, Math.max(24, Math.ceil(segs * stride) + 2));
+  const initPoints = Math.min(RING_CAP, visLen + 14);
+  const rx = new Float32Array(RING_CAP);
+  const ry = new Float32Array(RING_CAP);
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const trail = [];
+  for (let i = 0; i < initPoints; i++) {
+    const px = x - cos * i * TRAIL_STEP;
+    const py = y - sin * i * TRAIL_STEP;
+    rx[i] = px;
+    ry[i] = py;
+    trail.push({ x: px, y: py });
+  }
+  return {
+    id: Math.random().toString(36).slice(2),
+    x, y, angle, targetAngle: angle, name, skin, player, mass, ai,
+    speed: baseSpeed, baseSpeed, r,
+    alive: true, boosting: false, wantBoost: false, isLeader: false,
+    trail, _rx: rx, _ry: ry, _rHead: 0, _rLen: initPoints, _visLen: visLen, _rMask: RING_MASK,
+    trailDistance: 0, score: Math.round(mass),
+    coins: 0, kills: 0, food: 0, created: performance.now(), respawnAt: 0,
+    powerups: {}, shieldHits: 0, think: 0, personality: Math.random(),
+    role: BOT_ROLES[Math.abs(ai | 0) % BOT_ROLES.length],
+    lastDrop: 0, spawnProtectedUntil: 0, _bounds: null,
+    _labelCanvas: null, _labelKey: ''
+  };
+}
+
+function updateWormTrail(worm, dt, targetAngle, world, boost = false) {
+  // Smoothly interpolate visual radius toward target mass radius so eating & boosting feel buttery!
+  const targetR = wormRadiusForMass(worm.mass);
+  worm.r = worm.r ? worm.r + (targetR - worm.r) * (1 - Math.exp(-9 * Math.max(0.016, dt))) : targetR;
+  worm.targetAngle = targetAngle;
+  worm.boosting = !!boost;
+
+  // Frame-rate independent, mass-scaled ultra-responsive turning.
+  const agility = clamp(1.16 - (worm.r - 11) * 0.014, 0.56, 1.16);
+  const turnRate = 8.4 * agility * (boost ? 0.88 : 1);
+  const turn = 1 - Math.exp(-turnRate * Math.max(0, dt));
+  worm.angle = angleLerp(worm.angle, targetAngle, turn);
+
+  const activeSpeed = worm.baseSpeed *
+    (boost ? 1.92 : 1) *
+    (worm.powerups?.speed ? 1.5 : 1) *
+    (worm.powerups?.super ? 2.15 : 1);
+  worm.speed = activeSpeed;
+
+  const prevX = worm.x;
+  const prevY = worm.y;
+  const step = activeSpeed * dt;
+  worm.x = clamp(worm.x + Math.cos(worm.angle) * step, 24, world.width - 24);
+  worm.y = clamp(worm.y + Math.sin(worm.angle) * step, 24, world.height - 24);
+
+  const desiredSegs = segmentsForMass(worm.mass);
+  const stride = segmentStrideForRadius(worm.r);
+  const visLen = Math.min(RING_CAP - 8, Math.max(24, Math.ceil(desiredSegs * stride) + 2));
+  const keep = Math.min(RING_CAP, visLen + 14);
+  worm._visLen = visLen;
+
+  if (worm._rx) {
+    if (worm._rLen === 0) {
+      pushRingHead(worm, worm.x, worm.y, keep);
+    } else {
+      const dx = worm.x - prevX;
+      const dy = worm.y - prevY;
+      const moved = Math.hypot(dx, dy);
+      if (moved > TRAIL_STEP) {
+        const subSteps = Math.min(8, Math.floor(moved / TRAIL_STEP));
+        for (let s = 1; s < subSteps; s++) {
+          const t = s / subSteps;
+          pushRingHead(worm, prevX + dx * t, prevY + dy * t, keep);
+        }
+        pushRingHead(worm, worm.x, worm.y, keep);
+      } else if (moved > 0.25) {
+        const h = worm._rHead;
+        const hdx = worm.x - worm._rx[h];
+        const hdy = worm.y - worm._ry[h];
+        if (hdx * hdx + hdy * hdy >= (TRAIL_STEP * 0.55) * (TRAIL_STEP * 0.55)) {
+          pushRingHead(worm, worm.x, worm.y, keep);
+        } else {
+          worm._rx[h] = worm.x;
+          worm._ry[h] = worm.y;
+        }
+      }
+    }
+    if (worm._rLen > keep) worm._rLen = keep;
+  } else {
+    if (!worm.trail) worm.trail = [];
+    worm.trail.unshift({ x: worm.x, y: worm.y });
+    if (worm.trail.length > keep) worm.trail.length = keep;
+  }
+}
+
+function bodyPoints(worm) {
+  const count = segmentsForMass(worm.mass);
+  const points = [];
+  const stride = segmentStrideForRadius(worm.r || wormRadiusForMass(worm.mass));
+  if (worm._rx && worm._rLen > 0) {
+    const lastIdx = worm._rLen - 1;
+    const head = worm._rHead;
+    const mask = worm._rMask;
+    for (let i = count - 1; i >= 1; i--) {
+      const slot = (head + Math.min(lastIdx, Math.round(i * stride))) & mask;
+      points.push({ x: worm._rx[slot], y: worm._ry[slot] });
+    }
+    return points;
+  }
+  const trail = worm.trail;
+  if (!trail || !trail.length) return points;
+  const lastIdx = trail.length - 1;
+  for (let i = count - 1; i >= 1; i--) {
+    const p = trail[Math.min(lastIdx, Math.round(i * stride))];
+    if (p) points.push(p);
+  }
+  return points;
+}
+
+const DRAW_X = new Float32Array(260);
+const DRAW_Y = new Float32Array(260);
+
+function drawWorm(ctx, worm, skin, time, zoom = 1, view = null) {
+  const radius = worm.r || wormRadiusForMass(worm.mass);
+  const bounds = worm._bounds;
+  if (view && bounds) {
+    const margin = radius + 48;
+    if (bounds.maxX + margin < view.minX || bounds.minX - margin > view.maxX ||
+        bounds.maxY + margin < view.minY || bounds.minY - margin > view.maxY) {
+      return;
+    }
+  }
+
+  const count = Math.min(245, segmentsForMass(worm.mass));
+  const stride = segmentStrideForRadius(radius);
+  let len = 0;
+
+  if (worm._rx && worm._rLen > 0) {
+    const lastIdx = worm._rLen - 1;
+    const head = worm._rHead;
+    const mask = worm._rMask;
+    for (let i = count - 1; i >= 0; i--) {
+      const slot = (head + Math.min(lastIdx, Math.round(i * stride))) & mask;
+      DRAW_X[len] = worm._rx[slot];
+      DRAW_Y[len] = worm._ry[slot];
+      len++;
+    }
+  } else {
+    const trail = worm.trail || [];
+    const lastIdx = Math.max(0, trail.length - 1);
+    for (let i = count - 1; i >= 0; i--) {
+      const p = trail[Math.min(lastIdx, Math.round(i * stride))] || worm;
+      DRAW_X[len] = p.x;
+      DRAW_Y[len] = p.y;
+      len++;
+    }
+  }
+
+  let hasPower = false;
+  if (worm.player && worm.powerups) {
+    for (const k in worm.powerups) { hasPower = true; break; }
+  }
+  const boostGlow = worm.boosting || hasPower;
+
+  if (boostGlow && len > 1) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(DRAW_X[0], DRAW_Y[0]);
+    for (let i = 1; i < len; i += 2) ctx.lineTo(DRAW_X[i], DRAW_Y[i]);
+    ctx.lineTo(worm.x, worm.y);
+    const pulse = 0.24 + 0.1 * Math.sin(time * 0.016);
+    ctx.strokeStyle = hasPower ? `rgba(255,241,166,${pulse})` : `rgba(255,220,110,${pulse})`;
+    ctx.lineWidth = radius * 2.55;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const vMinX = view ? view.minX - radius - 10 : -Infinity;
+  const vMaxX = view ? view.maxX + radius + 10 : Infinity;
+  const vMinY = view ? view.minY - radius - 10 : -Infinity;
+  const vMaxY = view ? view.maxY + radius + 10 : Infinity;
+  const denom = Math.max(1, len - 1);
+  const sprites = getSkinPaletteSprites(skin);
+  const isRainbow = skin.pattern === 'rainbow';
+  const rainbowShift = isRainbow ? Math.floor((time * 0.004) % 24) : 0;
+
+  for (let i = 0; i < len; i++) {
+    const px = DRAW_X[i];
+    const py = DRAW_Y[i];
+    if (px < vMinX || px > vMaxX || py < vMinY || py > vMaxY) continue;
+    const pct = i / denom;
+    const taper = pct < 0.14 ? 0.56 + (pct / 0.14) * 0.26 : 0.82 + 0.18 * Math.sin(pct * Math.PI * 0.65);
+    const r = radius * taper;
+
+    if (sprites) {
+      let sp;
+      if (isRainbow) {
+        sp = sprites[(rainbowShift + i) % 24];
+      } else if (skin.pattern === 'galaxy') {
+        sp = i % 4 === 0 ? sprites.accent : (i % 2 ? sprites.a : sprites.b);
+      } else if (skin.pattern === 'glow') {
+        sp = i % 3 === 0 ? sprites.accent : (i % 2 ? sprites.a : sprites.b);
+      } else if (skin.pattern === 'stripe') {
+        sp = i % 3 === 0 ? sprites.b : sprites.a;
+      } else if (skin.pattern === 'spots') {
+        sp = i % 4 === 0 ? sprites.accent : sprites.a;
+      } else {
+        sp = i % 5 === 0 ? sprites.b : sprites.a;
+      }
+      const drawSize = (SEG_SIZE / SEG_RADIUS) * r;
+      const half = drawSize * 0.5;
+      ctx.drawImage(sp, px - half, py - half, drawSize, drawSize);
+    } else {
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fillStyle = i % 3 === 0 ? skin.b : skin.a;
+      ctx.fill();
+    }
+  }
+
+  if (worm.x >= vMinX - 30 && worm.x <= vMaxX + 30 && worm.y >= vMinY - 30 && worm.y <= vMaxY + 30) {
+    ctx.save();
+    ctx.translate(worm.x, worm.y);
+    ctx.rotate(worm.angle);
+
+    const stretch = worm.boosting ? 1.18 : 1.08;
+    const squash = worm.boosting ? 0.91 : 0.96;
+    ctx.beginPath();
+    ctx.ellipse(1, 0, radius * stretch, radius * squash, 0, 0, Math.PI * 2);
+    ctx.fillStyle = skin.a;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.8, radius * 0.14);
+    ctx.strokeStyle = 'rgba(20,46,38,0.34)';
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255,140,155,0.32)';
+    for (const cy of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(radius * 0.2, cy * radius * 0.62, radius * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const lookDelta = Math.atan2(
+      Math.sin((worm.targetAngle ?? worm.angle) - worm.angle),
+      Math.cos((worm.targetAngle ?? worm.angle) - worm.angle)
+    );
+    const pupilShiftY = clamp(lookDelta * 2.2, -1.6, 1.6);
+    const eyeR = clamp(radius * 0.34, 3.6, 8.5);
+    const eyeX = radius * 0.38;
+    const eyeY = radius * 0.46;
+    for (const ey of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(eyeX, ey * eyeY, eyeR, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(eyeX + eyeR * 0.36, ey * eyeY + pupilShiftY, eyeR * 0.48, 0, Math.PI * 2);
+      ctx.fillStyle = '#1b262f';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(eyeX + eyeR * 0.2, ey * eyeY - eyeR * 0.2 + pupilShiftY * 0.4, eyeR * 0.18, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.arc(radius * 0.72, 0, clamp(radius * 0.22, 2.5, 5.2), 0.18, Math.PI - 0.18);
+    ctx.strokeStyle = '#5c333b';
+    ctx.lineWidth = Math.max(1.4, radius * 0.11);
+    ctx.stroke();
+    ctx.restore();
+
+    if (worm.isLeader) {
+      const crown = getCrownSprite();
+      if (crown) {
+        const s = Math.max(22, radius * 1.4);
+        ctx.drawImage(crown, worm.x - s * 0.5, worm.y - radius - 36 - s * 0.5, s, s);
+      }
+    }
+  }
+
+  if(worm.name) {
+    if (view && (worm.x < view.minX - 90 || worm.x > view.maxX + 90 || worm.y < view.minY - 90 || worm.y > view.maxY + 90)) {
+      return;
+    }
+    const pill = getNameplateSprite(worm);
+    const labelY = worm.y - radius - 22;
+    if (pill) {
+      ctx.drawImage(pill, worm.x - pill.width * 0.5, labelY - pill.height * 0.5);
+    }
+  }
+}
+
+// Draws a crisp miniature coiled worm preview onto a small canvas for Wardrobe & Shop cards.
+function renderSkinPreviewCanvas(skin, width = 108, height = 42) {
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  c.className = 'skin-preview-canvas';
+  const g = c.getContext('2d');
+  const sprites = getSkinPaletteSprites(skin);
+  const segs = 10;
+  const r = 9.5;
+  for (let i = 0; i < segs; i++) {
+    const pct = i / (segs - 1);
+    const px = 14 + pct * (width - 34);
+    const py = height * 0.52 + Math.sin(pct * Math.PI * 2.1) * 6.5;
+    const sr = r * (0.68 + 0.32 * pct);
+    if (sprites) {
+      let sp;
+      if (skin.pattern === 'rainbow') sp = sprites[(i * 2) % 24];
+      else if (skin.pattern === 'galaxy') sp = i % 4 === 0 ? sprites.accent : (i % 2 ? sprites.a : sprites.b);
+      else if (skin.pattern === 'glow') sp = i % 3 === 0 ? sprites.accent : (i % 2 ? sprites.a : sprites.b);
+      else if (skin.pattern === 'stripe') sp = i % 3 === 0 ? sprites.b : sprites.a;
+      else if (skin.pattern === 'spots') sp = i % 4 === 0 ? sprites.accent : sprites.a;
+      else sp = i % 5 === 0 ? sprites.b : sprites.a;
+      const drawSize = (SEG_SIZE / SEG_RADIUS) * sr;
+      g.drawImage(sp, px - drawSize * 0.5, py - drawSize * 0.5, drawSize, drawSize);
+    }
+  }
+  // Cute eyes on the head segment
+  const hx = width - 19;
+  const hy = height * 0.52 + Math.sin(Math.PI * 2.1) * 6.5;
+  for (const ey of [-3.4, 3.4]) {
+    g.beginPath(); g.arc(hx + 2.5, hy + ey, 3.1, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+    g.beginPath(); g.arc(hx + 3.6, hy + ey, 1.5, 0, Math.PI * 2); g.fillStyle = '#1b262f'; g.fill();
+  }
+  return c;
+}
+
+/* === js/ai.js === */
+const WHISKER_OFFSETS = [0, -0.45, 0.45, -0.95, 0.95];
+const QUERY_BUF = [];
+const NEAR_RIVALS = [];
+
+function chooseBotAngle(bot, rivals, food, world, context = null) {
+  bot.wantBoost = false;
+
+  // 1. Target Mega Crown or highest-value nearby food / kill loot
+  let target = null;
+  let bestScore = -Infinity;
+
+  if (context?.megaCrown && context.megaCrown.active) {
+    const mc = context.megaCrown;
+    const d = Math.hypot(mc.x - bot.x, mc.y - bot.y);
+    if (d < 540) {
+      target = mc;
+      bestScore = 420 / (d + 30);
+      if (d < 280 && bot.mass > 28) bot.wantBoost = true;
+    }
+  }
+
+  let candidates = food;
+  if (context?.foodHash) {
+    candidates = context.foodHash.query(bot.x, bot.y, 400, QUERY_BUF);
+    if (candidates.length === 0) candidates = food;
+  }
+
+  const step = candidates.length > 80 ? 2 : 1;
+  for (let i = 0; i < candidates.length; i += step) {
+    const f = candidates[i];
+    if (!f || f._eaten) continue;
+    const dx = f.x - bot.x;
+    const dy = f.y - bot.y;
+    const d2 = dx * dx + dy * dy;
+    const val = f.type?.value || 15;
+    const lootBonus = f.fromKill ? 2.2 : 1;
+    const score = (val * lootBonus) / (Math.sqrt(d2) + 28);
+    if (score > bestScore) {
+      bestScore = score;
+      target = f;
+    }
+  }
+
+  let desiredAngle = target ? angleTo(bot, target) : bot.angle + random(-0.7, 0.7);
+  if (target?.fromKill && bot.mass > 28 && bot.role !== 'cautious') {
+    const td = Math.hypot(target.x - bot.x, target.y - bot.y);
+    if (td < 220 && td > 45) bot.wantBoost = true;
+  }
+
+  // 2. Rival awareness + 5-whisker trail avoidance
+  const lookAhead = 130 + (bot.r || 12) * 3.2;
+  NEAR_RIVALS.length = 0;
+  if (Array.isArray(rivals)) {
+    for (let i = 0; i < rivals.length; i++) {
+      const other = rivals[i];
+      if (!other || other === bot || !other.alive) continue;
+      if (other.id && bot.id && other.id === bot.id) continue;
+      const b = other._bounds;
+      if (b) {
+        if (bot.x + lookAhead + 70 < b.minX || bot.x - lookAhead - 70 > b.maxX ||
+            bot.y + lookAhead + 70 < b.minY || bot.y - lookAhead - 70 > b.maxY) {
+          continue;
+        }
+      } else if (Math.hypot(bot.x - other.x, bot.y - other.y) > lookAhead + 180) {
+        continue;
+      }
+      NEAR_RIVALS.push(other);
+    }
+  }
+
+  if (NEAR_RIVALS.length > 0) {
+    if (bot.role === 'hunter' && bot.mass > 40) {
+      for (let i = 0; i < NEAR_RIVALS.length; i++) {
+        const prey = NEAR_RIVALS[i];
+        if (prey.mass < bot.mass * 0.85) {
+          const dist = Math.hypot(prey.x - bot.x, prey.y - bot.y);
+          if (dist > 75 && dist < 215) {
+            const interceptX = prey.x + Math.cos(prey.angle || 0) * 100;
+            const interceptY = prey.y + Math.sin(prey.angle || 0) * 100;
+            desiredAngle = angleLerp(desiredAngle, Math.atan2(interceptY - bot.y, interceptX - bot.x), 0.68);
+            bot.wantBoost = true;
+            break;
+          }
+        }
+      }
+    }
+
+    let bestWhiskerAngle = desiredAngle;
+    let bestClearance = -Infinity;
+    let centerDanger = 0;
+
+    for (let w = 0; w < WHISKER_OFFSETS.length; w++) {
+      const offset = WHISKER_OFFSETS[w];
+      const testAngle = desiredAngle + offset;
+      const cos = Math.cos(testAngle);
+      const sin = Math.sin(testAngle);
+      let danger = 0;
+
+      for (let p = 1; p <= 2; p++) {
+        const dist = lookAhead * (p === 1 ? 0.52 : 1.0);
+        const px = bot.x + cos * dist;
+        const py = bot.y + sin * dist;
+        if (px < 60 || px > world.width - 60 || py < 60 || py > world.height - 60) {
+          danger += 3.5;
+        }
+        for (let r = 0; r < NEAR_RIVALS.length; r++) {
+          const other = NEAR_RIVALS[r];
+          const safeDist = (bot.r || 12) + (other.r || 12) + 38;
+          const safeDist2 = safeDist * safeDist;
+          const hdx = px - other.x;
+          const hdy = py - other.y;
+          if (hdx * hdx + hdy * hdy < safeDist2) {
+            danger += other.mass > bot.mass * 0.7 ? 4.2 : 2.1;
+          }
+          if (other._rx && other._rLen > 4) {
+            const rx = other._rx;
+            const ry = other._ry;
+            const rh = other._rHead;
+            const mask = other._rMask;
+            const rlen = other._rLen;
+            const stride = Math.max(4, Math.floor(rlen / 20));
+            for (let t = 4; t < rlen; t += stride) {
+              const s = (rh + t) & mask;
+              const tdx = px - rx[s];
+              const tdy = py - ry[s];
+              if (tdx * tdx + tdy * tdy < safeDist2) {
+                danger += 3.2;
+                break;
+              }
+            }
+          } else if (other.trail && other.trail.length > 4) {
+            const trail = other.trail;
+            const stride = Math.max(4, Math.floor(trail.length / 20));
+            for (let t = 4; t < trail.length; t += stride) {
+              const tp = trail[t];
+              const tdx = px - tp.x;
+              const tdy = py - tp.y;
+              if (tdx * tdx + tdy * tdy < safeDist2) {
+                danger += 3.2;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      if (w === 0) centerDanger = danger;
+      const clearance = -danger - Math.abs(offset) * 0.45;
+      if (clearance > bestClearance) {
+        bestClearance = clearance;
+        bestWhiskerAngle = testAngle;
+      }
+    }
+
+    if (centerDanger > 0.5) {
+      desiredAngle = bestWhiskerAngle;
+      if (centerDanger > 3.5 && bot.mass > 24) bot.wantBoost = true;
+    }
+
+    for (let i = 0; i < NEAR_RIVALS.length; i++) {
+      const other = NEAR_RIVALS[i];
+      const d = Math.hypot(bot.x - other.x, bot.y - other.y);
+      if (d < 110) {
+        const dangerous = other.mass > bot.mass * 0.65;
+        const away = angleTo(other, bot);
+        desiredAngle = angleLerp(desiredAngle, away, dangerous ? 0.78 : 0.22);
+      }
+    }
+  }
+
+  // 3. Battle Royale shrinking safe-zone awareness
+  if (context?.mode === 'battle' && Number.isFinite(context.arenaRadius)) {
+    const cx = world.width * 0.5;
+    const cy = world.height * 0.5;
+    const distFromCenter = Math.hypot(bot.x - cx, bot.y - cy);
+    if (distFromCenter > context.arenaRadius - 120) {
+      const toCenter = Math.atan2(cy - bot.y, cx - bot.x);
+      desiredAngle = angleLerp(desiredAngle, toCenter, 0.82);
+      if (distFromCenter > context.arenaRadius - 45 && bot.mass > 22) bot.wantBoost = true;
+    }
+  }
+
+  // 4. Smooth arena wall avoidance
+  const margin = 210;
+  if (bot.x < margin) desiredAngle = angleLerp(desiredAngle, 0, clamp01((margin - bot.x) / margin) * 0.85);
+  if (bot.x > world.width - margin) desiredAngle = angleLerp(desiredAngle, Math.PI, clamp01((bot.x - (world.width - margin)) / margin) * 0.85);
+  if (bot.y < margin) desiredAngle = angleLerp(desiredAngle, Math.PI / 2, clamp01((margin - bot.y) / margin) * 0.85);
+  if (bot.y > world.height - margin) desiredAngle = angleLerp(desiredAngle, -Math.PI / 2, clamp01((bot.y - (world.height - margin)) / margin) * 0.85);
+
+  return normalizeAngle(desiredAngle);
+}
+
+function clamp01(v) {
+  return v < 0 ? 0 : (v > 1 ? 1 : v);
+}
+
+/* === js/audio.js === */
+class AudioManager {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.enabled = true;
+    this.musicEnabled = true;
+    this.master = 0.45;
+    this.musicTimer = null;
+    this._eatChain = 0;
+    this._lastEat = 0;
+    this._lastBeep = 0;
+  }
+
+  unlock() {
+    if (!this.ctx && typeof window !== 'undefined') {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        this.ctx = new AC();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.enabled ? this.master : 0;
+        this.masterGain.connect(this.ctx.destination);
+      }
+    }
+    if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (this.musicEnabled && this.enabled) this.startMusic();
+  }
+
+  beep(freq = 520, duration = 0.08, type = 'sine', volume = 0.08, delay = 0) {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    if (this.ctx.state === 'suspended') return;
+    const startAt = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, startAt);
+    g.gain.setValueAtTime(Math.max(0.0001, volume), startAt);
+    g.gain.exponentialRampToValueAtTime(0.0008, startAt + duration);
+    o.connect(g);
+    g.connect(this.masterGain);
+    o.onended = () => { try { o.disconnect(); g.disconnect(); } catch {} };
+    o.start(startAt);
+    o.stop(startAt + duration + 0.015);
+  }
+
+  click() { this.unlock(); this.beep(640, 0.045, 'triangle', 0.06); }
+
+  collect() {
+    const now = performance.now();
+    if (now - this._lastBeep < 55) return;
+    this._lastBeep = now;
+    this._eatChain = now - this._lastEat < 450 ? Math.min(8, this._eatChain + 1) : 0;
+    this._lastEat = now;
+    this.beep(700 + this._eatChain * 42, 0.05, 'sine', 0.055);
+  }
+
+  power() {
+    this.beep(523.25, 0.08, 'triangle', 0.085, 0);
+    this.beep(659.25, 0.09, 'triangle', 0.085, 0.06);
+    this.beep(880, 0.14, 'sine', 0.08, 0.12);
+  }
+
+  kill(streak = 1) {
+    const base = 392 * Math.pow(1.08, Math.min(5, Math.max(0, streak - 1)));
+    this.beep(base, 0.09, 'triangle', 0.095, 0);
+    this.beep(base * 1.25, 0.11, 'sine', 0.09, 0.06);
+    this.beep(base * 1.5, 0.16, 'triangle', 0.085, 0.12);
+  }
+
+  shield() {
+    this.beep(980, 0.09, 'sine', 0.08, 0);
+    this.beep(1320, 0.14, 'triangle', 0.07, 0.05);
+  }
+
+  crown() {
+    this.beep(523.25, 0.09, 'triangle', 0.095, 0);
+    this.beep(659.25, 0.09, 'triangle', 0.095, 0.07);
+    this.beep(783.99, 0.11, 'triangle', 0.1, 0.14);
+    this.beep(1046.5, 0.22, 'sine', 0.1, 0.21);
+  }
+
+  death() {
+    this.beep(220, 0.14, 'sawtooth', 0.08, 0);
+    this.beep(140, 0.28, 'sawtooth', 0.075, 0.08);
+  }
+
+  setEnabled(on) {
+    this.enabled = !!on;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setValueAtTime(this.enabled ? this.master : 0, this.ctx.currentTime);
+    }
+    if (!this.enabled) this.stopMusic();
+    else if (this.musicEnabled && this.ctx) this.startMusic();
+  }
+
+  setMusic(on) {
+    this.musicEnabled = !!on;
+    if (this.musicEnabled && this.enabled && this.ctx) this.startMusic();
+    else this.stopMusic();
+  }
+
+  startMusic() {
+    if (this.musicTimer || !this.musicEnabled || !this.enabled || !this.ctx) return;
+    const notes = [220, 261.63, 329.63, 392, 329.63, 293.66];
+    let i = 0;
+    this.musicTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (this.musicEnabled && this.enabled) {
+        this.beep(notes[i++ % notes.length], 0.14, 'sine', 0.014);
+      }
+    }, 760);
+  }
+
+  stopMusic() {
+    if (this.musicTimer) clearInterval(this.musicTimer);
+    this.musicTimer = null;
+  }
+}
+
+/* === js/controls.js === */
+class Controls {
+  constructor({ canvas, game, touchStick }) {
+    this.canvas = canvas;
+    this.game = game;
+    this.touchStick = touchStick;
+    this.steerPointer = null;
+    this.steerOrigin = null;
+    this.boostPointers = new Set();
+    this.mouseBoost = false;
+    this.keys = new Set();
+    this.currentAngle = 0;
+    this.knob = touchStick?.querySelector('.touch-stick-knob');
+    this.bind();
+  }
+
+  reset() {
+    this.boostPointers.clear();
+    this.mouseBoost = false;
+    this.steerPointer = null;
+    this.steerOrigin = null;
+    this.keys.clear();
+    this.hideTouchStick();
+    this.game.setBoost(false);
+  }
+
+  syncBoost() {
+    const spaceHeld = this.keys.has(' ');
+    this.game.setBoost(this.mouseBoost || spaceHeld || this.boostPointers.size > 0);
+  }
+
+  bind() {
+    const aimWithMouse = e => {
+      const rect = this.canvas.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      this.currentAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+      this.game.setSteering(this.currentAngle);
+    };
+
+    this.canvas.addEventListener('contextmenu', e => e.preventDefault());
+    this.canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') {
+        if (this.game.state !== 'playing') return;
+        e.preventDefault();
+        try { this.canvas.setPointerCapture(e.pointerId); } catch {}
+        const rect = this.canvas.getBoundingClientRect();
+        const touchSide = getTouchControlSide(e.clientX, rect.left, rect.width);
+        if (touchSide === 'steer') {
+          if (this.steerPointer !== null) return;
+          this.steerPointer = e.pointerId;
+          this.steerOrigin = { x: e.clientX, y: e.clientY };
+          this.showTouchStick(e.clientX, e.clientY);
+        } else {
+          this.boostPointers.add(e.pointerId);
+          this.syncBoost();
+        }
+        return;
+      }
+      if (e.pointerType === 'mouse' && this.game.state === 'playing') {
+        aimWithMouse(e);
+        if (e.button === 0 || e.button === 2) {
+          this.mouseBoost = true;
+          this.syncBoost();
+        }
+      }
+    });
+
+    this.canvas.addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse') aimWithMouse(e);
+      if (e.pointerType === 'touch' && this.steerPointer === e.pointerId) this.moveTouchStick(e);
+    });
+
+    const release = e => {
+      if (this.steerPointer === e.pointerId) {
+        this.steerPointer = null;
+        this.steerOrigin = null;
+        this.hideTouchStick();
+      }
+      if (this.boostPointers.delete(e.pointerId)) this.syncBoost();
+      if (e.pointerType === 'mouse' && (e.button === 0 || e.button === 2)) {
+        this.mouseBoost = false;
+        this.syncBoost();
+      }
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+
+    window.addEventListener('keydown', e => {
+      const key = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '].includes(key)) {
+        // Don't hijack spacebar when typing username in input field
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        e.preventDefault();
+      }
+      this.keys.add(key);
+      if (key === ' ') this.syncBoost();
+      this.updateKeyboardAngle();
+    });
+    window.addEventListener('keyup', e => {
+      const key = e.key.toLowerCase();
+      this.keys.delete(key);
+      if (key === ' ') this.syncBoost();
+      this.updateKeyboardAngle();
+    });
+    window.addEventListener('blur', () => this.reset());
+  }
+
+  showTouchStick(clientX, clientY) {
+    if (!this.touchStick) return;
+    const rect = this.canvas.getBoundingClientRect();
+    this.touchStick.style.left = `${clientX - rect.left}px`;
+    this.touchStick.style.top = `${clientY - rect.top}px`;
+    this.touchStick.classList.remove('hidden');
+    if (this.knob) this.knob.style.transform = 'translate3d(0,0,0)';
+  }
+
+  moveTouchStick(e) {
+    if (!this.steerOrigin) return;
+    let dx = e.clientX - this.steerOrigin.x;
+    let dy = e.clientY - this.steerOrigin.y;
+    const max = 43;
+    const magnitude = Math.hypot(dx, dy);
+    if (magnitude > max) { dx = dx / magnitude * max; dy = dy / magnitude * max; }
+    if (this.knob) this.knob.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+    if (magnitude > 6) {
+      this.currentAngle = Math.atan2(dy, dx);
+      this.game.setSteering(this.currentAngle);
+    }
+  }
+
+  hideTouchStick() {
+    this.touchStick?.classList.add('hidden');
+    if (this.knob) this.knob.style.transform = 'translate3d(0,0,0)';
+  }
+
+  updateKeyboardAngle() {
+    let x = 0, y = 0;
+    if (this.keys.has('arrowleft') || this.keys.has('a')) x--;
+    if (this.keys.has('arrowright') || this.keys.has('d')) x++;
+    if (this.keys.has('arrowup') || this.keys.has('w')) y--;
+    if (this.keys.has('arrowdown') || this.keys.has('s')) y++;
+    if (x || y) {
+      this.currentAngle = Math.atan2(y, x);
+      this.game.setSteering(this.currentAngle);
+    }
+  }
+}
+
+/* === js/game.js === */
+const STREAK_LABELS = ['', '', 'DOUBLE KILL!', 'TRIPLE KILL!', 'MEGA KILL!', 'UNSTOPPABLE!'];
+const STREAK_BONUS = [0, 0, 20, 40, 70, 100];
+
+class Game {
+  constructor(canvas, { onUpdate = () => {}, onGameOver = () => {}, onNotice = () => {}, onSound = () => {}, onStreak = () => {} } = {}) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d', { alpha: false });
+    this.onUpdate = onUpdate;
+    this.onGameOver = onGameOver;
+    this.onNotice = onNotice;
+    this.onSound = onSound;
+    this.onStreak = onStreak;
+    this.world = WORLD;
+    this.camera = new Camera();
+    this.foodHash = new SpatialHash(220);
+    this._queryBuf = [];
+    this._rivalsBuf = [];
+    this._spriteCache = new Map();
+    this._lootSpriteCache = new Map();
+    this._emojiSprites = new Map();
+    this._arenaPattern = null;
+    this._arenaPatternThemeId = '';
+    this._spritesReady = false;
+    this.state = 'menu';
+    this.mode = 'classic';
+    this.save = null;
+    this.player = null;
+    this.bots = [];
+    this.food = [];
+    this.powerItems = [];
+    this.coins = [];
+    this.particles = [];
+    this.popups = [];
+    this.megaCrown = null;
+    this.nextCrownAt = 24;
+    this.killStreak = 0;
+    this.killStreakTimer = 0;
+    this._xpRemainder = 0;
+    this._foodTarget = 520;
+    this._fpsAvg = 60;
+    this.elapsed = 0;
+    this.last = 0;
+    this.raf = 0;
+    this.viewZoom = 1;
+    this.autoZoom = 1;
+    this.frame = 0;
+    this.timeLeft = 180;
+    this.arenaRadius = 1120;
+    this.totalScore = 0;
+    this.startedAt = 0;
+    this.bestMass = 0;
+    this.kills = 0;
+    this.foodEaten = 0;
+    this.coinsEarned = 0;
+    this.gemsEarned = 0;
+    this.powerupsCollected = 0;
+    this.lastCollectSound = 0;
+    this.boost = false;
+    this.pointerAngle = 0;
+    this.currentTheme = THEMES[0];
+    this.lastSummary = null;
+    this.runFinalized = false;
+    this.cssWidth = 960;
+    this.cssHeight = 540;
+    this.dpr = 1;
+    this.initSprites();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.resize());
+      this.resizeObserver.observe(canvas);
+    }
+    this.resize();
+  }
+
+  setTheme(themeId) {
+    this.currentTheme = THEMES.find(t => t.id === themeId) || THEMES[0];
+    this._arenaPatternThemeId = '';
+    this.ensureArenaPattern();
+  }
+
+  getQualityProfile() {
+    const q = this.save?.settings?.quality || 'auto';
+    if (q === 'low') return { dprMax: 1, maxParticles: 45, foodCap: 380 };
+    if (q === 'high') return { dprMax: 2, maxParticles: 150, foodCap: 560 };
+    const isCoarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
+    return isCoarse
+      ? { dprMax: 1.35, maxParticles: 75, foodCap: 430 }
+      : { dprMax: 1.6, maxParticles: 110, foodCap: 520 };
+  }
+
+  getEmojiSprite(char, size = 28) {
+    if (typeof document === 'undefined') return null;
+    const key = `${char}|${size}`;
+    let sp = this._emojiSprites.get(key);
+    if (!sp) {
+      const dim = Math.ceil(size * 1.4);
+      const c = document.createElement('canvas');
+      c.width = dim;
+      c.height = dim;
+      const g = c.getContext('2d');
+      g.font = `${size}px system-ui`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(char, dim * 0.5, dim * 0.5 + 1);
+      this._emojiSprites.set(key, c);
+      sp = c;
+    }
+    return sp;
+  }
+
+  // Pre-rendered luminous glowing death/boost orb cached by color for ultra-fast 60fps drawImage!
+  getLootOrbSprite(color = '#ffe16e', isStar = false) {
+    if (typeof document === 'undefined') return null;
+    const key = `${color}|${isStar ? 1 : 0}`;
+    let sp = this._lootSpriteCache.get(key);
+    if (!sp) {
+      if (this._lootSpriteCache.size > 96) this._lootSpriteCache.clear();
+      const dim = 64;
+      const half = 32;
+      const c = document.createElement('canvas');
+      c.width = dim;
+      c.height = dim;
+      const g = c.getContext('2d');
+      g.translate(half, half);
+
+      // Soft luminous outer aura
+      const halo = g.createRadialGradient(0, 0, 8, 0, 0, 30);
+      halo.addColorStop(0, color);
+      halo.addColorStop(0.55, color);
+      halo.addColorStop(1, 'rgba(255,255,255,0)');
+      g.globalAlpha = 0.42;
+      g.fillStyle = halo;
+      g.beginPath();
+      g.arc(0, 0, 30, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 1;
+
+      // Vivid glossy energy orb body
+      g.beginPath();
+      g.arc(0, 0, 17, 0, Math.PI * 2);
+      g.fillStyle = color;
+      g.fill();
+      g.lineWidth = 2.2;
+      g.strokeStyle = 'rgba(255,255,255,0.88)';
+      g.stroke();
+
+      // Bright glowing inner core
+      const core = g.createRadialGradient(-4, -4, 1, 0, 0, 13);
+      core.addColorStop(0, 'rgba(255,255,255,0.95)');
+      core.addColorStop(0.45, 'rgba(255,255,255,0.35)');
+      core.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = core;
+      g.beginPath();
+      g.arc(0, 0, 13, 0, Math.PI * 2);
+      g.fill();
+
+      if (isStar) {
+        g.font = '15px system-ui';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('⭐', 0, 1);
+      }
+
+      this._lootSpriteCache.set(key, c);
+      sp = c;
+    }
+    return sp;
+  }
+
+  ensureArenaPattern() {
+    const theme = this.currentTheme || THEMES[0];
+    if (this._arenaPattern && this._arenaPatternThemeId === theme.id) return this._arenaPattern;
+    if (typeof document === 'undefined' || !this.ctx) return null;
+
+    const tile = document.createElement('canvas');
+    tile.width = 270;
+    tile.height = 270;
+    const g = tile.getContext('2d');
+    g.fillStyle = theme.bg;
+    g.fillRect(0, 0, 270, 270);
+
+    g.strokeStyle = theme.grid;
+    g.lineWidth = 1;
+    g.globalAlpha = 0.34;
+    g.beginPath();
+    for (let x = 0; x <= 270; x += 90) { g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, 270); }
+    for (let y = 0; y <= 270; y += 90) { g.moveTo(0, y + 0.5); g.lineTo(270, y + 0.5); }
+    g.stroke();
+    g.globalAlpha = 1;
+
+    const dots = [[34, 42, 3, 1], [128, 76, 2, 0], [220, 38, 2.5, 0], [64, 152, 2, 0], [176, 134, 3.5, 1], [244, 194, 2, 0], [108, 232, 3, 1], [28, 224, 2, 0]];
+    for (let i = 0; i < dots.length; i++) {
+      const [dx, dy, dr, bright] = dots[i];
+      g.fillStyle = bright ? 'rgba(255,255,255,0.2)' : 'rgba(25,74,36,0.14)';
+      g.beginPath();
+      g.arc(dx, dy, dr, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    this._arenaPattern = this.ctx.createPattern(tile, 'repeat');
+    this._arenaPatternThemeId = theme.id;
+    return this._arenaPattern;
+  }
+
+  initSprites() {
+    if (typeof document === 'undefined' || this._spritesReady) return;
+    this._spritesReady = true;
+
+    const makeCanvas = size => {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      return c;
+    };
+
+    for (const style of ['classic', 'sparkle', 'fruit party']) {
+      for (const ft of FOOD_TYPES) {
+        const key = `f:${style}:${ft.name}`;
+        const r = ft.value > 35 ? 12 : 7 + Math.min(5, ft.value / 12);
+        const size = 56;
+        const half = size / 2;
+        const c = makeCanvas(size);
+        const g = c.getContext('2d');
+        g.translate(half, half);
+
+        if (style === 'sparkle') {
+          const grad = g.createRadialGradient(0, 0, r * 0.4, 0, 0, r + 9);
+          grad.addColorStop(0, 'rgba(255,244,168,0.75)');
+          grad.addColorStop(1, 'rgba(255,244,168,0)');
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(0, 0, r + 9, 0, Math.PI * 2);
+          g.fill();
+        } else if (style === 'fruit party') {
+          g.beginPath();
+          g.arc(0, 0, r + 4.5, 0, Math.PI * 2);
+          g.fillStyle = 'rgba(255,111,178,0.28)';
+          g.fill();
+        }
+
+        g.beginPath();
+        g.arc(0, 2.2, r + 1.8, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(24,48,30,0.18)';
+        g.fill();
+
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.fillStyle = ft.color;
+        g.fill();
+        g.lineWidth = 1.6;
+        g.strokeStyle = 'rgba(255,255,255,0.82)';
+        g.stroke();
+
+        g.font = `${Math.max(10, Math.round(r * 1.45))}px system-ui`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(ft.emoji, 0, 1);
+
+        this._spriteCache.set(key, c);
+      }
+    }
+
+    for (const power of POWERUPS) {
+      const size = 72;
+      const half = size / 2;
+      const c = makeCanvas(size);
+      const g = c.getContext('2d');
+      g.translate(half, half);
+
+      const glow = g.createRadialGradient(0, 0, 14, 0, 0, 34);
+      glow.addColorStop(0, power.color);
+      glow.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = glow;
+      g.globalAlpha = 0.55;
+      g.beginPath();
+      g.arc(0, 0, 34, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 1;
+
+      g.beginPath();
+      g.arc(0, 0, 22, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(255,255,255,0.92)';
+      g.fill();
+      g.beginPath();
+      g.arc(0, 0, 19, 0, Math.PI * 2);
+      g.fillStyle = power.color;
+      g.fill();
+
+      g.font = '20px system-ui';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(displayText(power.icon), 0, 1);
+      this._spriteCache.set(`p:${power.id}`, c);
+    }
+
+    const coinCanvas = makeCanvas(28);
+    const cog = coinCanvas.getContext('2d');
+    cog.translate(14, 14);
+    cog.beginPath();
+    cog.arc(0, 0, 9.5, 0, Math.PI * 2);
+    cog.fillStyle = '#ffcf42';
+    cog.fill();
+    cog.strokeStyle = '#fff2a6';
+    cog.lineWidth = 2;
+    cog.stroke();
+    cog.fillStyle = '#8b5710';
+    cog.font = 'bold 11px sans-serif';
+    cog.textAlign = 'center';
+    cog.textBaseline = 'middle';
+    cog.fillText('$', 0, 0.5);
+    this._spriteCache.set('coin', coinCanvas);
+
+    const crownCanvas = makeCanvas(96);
+    const cg = crownCanvas.getContext('2d');
+    cg.translate(48, 48);
+    const cGlow = cg.createRadialGradient(0, 0, 16, 0, 0, 46);
+    cGlow.addColorStop(0, 'rgba(255,222,74,0.95)');
+    cGlow.addColorStop(0.55, 'rgba(255,168,38,0.45)');
+    cGlow.addColorStop(1, 'rgba(255,168,38,0)');
+    cg.fillStyle = cGlow;
+    cg.beginPath();
+    cg.arc(0, 0, 46, 0, Math.PI * 2);
+    cg.fill();
+    cg.beginPath();
+    cg.arc(0, 0, 28, 0, Math.PI * 2);
+    cg.fillStyle = '#fff5b8';
+    cg.fill();
+    cg.beginPath();
+    cg.arc(0, 0, 24, 0, Math.PI * 2);
+    cg.fillStyle = '#ffbf2b';
+    cg.fill();
+    cg.font = '28px system-ui';
+    cg.textAlign = 'center';
+    cg.textBaseline = 'middle';
+    cg.fillText('👑', 0, 1);
+    this._spriteCache.set('mega:crown', crownCanvas);
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    const { dprMax } = this.getQualityProfile();
+    const dpr = Math.min(window.devicePixelRatio || 1, dprMax);
+    this.dpr = dpr;
+    this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.cssWidth = rect.width;
+    this.cssHeight = rect.height;
+  }
+
+  start(mode = 'classic', save) {
+    this.mode = mode;
+    this.save = save;
+    this.resize();
+    const quality = this.getQualityProfile();
+    this._foodTarget = quality.foodCap;
+    this.state = 'playing';
+    this.elapsed = 0;
+    this.timeLeft = 180;
+    this.arenaRadius = 1120;
+    this.kills = 0;
+    this.killStreak = 0;
+    this.killStreakTimer = 0;
+    this._xpRemainder = 0;
+    this._fpsAvg = 60;
+    this.foodEaten = 0;
+    this.coinsEarned = 0;
+    this.gemsEarned = 0;
+    this.powerupsCollected = 0;
+    this.lastCollectSound = 0;
+    this.frame = 0;
+    this.particles = [];
+    this.popups = [];
+    this.coins = [];
+    this.megaCrown = null;
+    this.nextCrownAt = 24;
+    this.autoZoom = 1;
+    this.lastSummary = null;
+    this.runFinalized = false;
+    this.setTheme(save.selectedTheme);
+
+    const startMass = mode === 'giant' ? 1200 : STARTER_WORM_MASS;
+    this.player = createWorm({
+      x: WORLD.width / 2,
+      y: WORLD.height / 2,
+      angle: Math.random() * Math.PI * 2,
+      name: save.username || 'Player',
+      skin: SKINS[save.selectedSkin] || SKINS[0],
+      player: true,
+      mass: startMass
+    });
+    this.player.baseSpeed = 180;
+    this.player.speed = 180;
+    this.player.spawnProtectedUntil = this.elapsed + 3;
+    this.totalScore = Math.round(this.player.score);
+    this.bestMass = this.player.mass;
+
+    const isMobile = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
+    const minBots = isMobile ? 24 : 30;
+    const maxBots = isMobile ? 32 : 42;
+    const botCount = Math.min(maxBots, Math.max(minBots, Math.floor((this.cssWidth * this.cssHeight) / 24000)));
+    this.bots = [];
+    for (let i = 0; i < botCount; i++) this.bots.push(this.makeBot(i));
+
+    this.food = [];
+    for (let i = 0; i < this._foodTarget; i++) this.spawnFood();
+    this.powerItems = [];
+    for (let i = 0; i < 13; i++) this.spawnPower();
+
+    this.camera.x = this.player.x;
+    this.camera.y = this.player.y;
+    this.camera.shake = 0;
+    this.last = performance.now();
+    this.startedAt = this.last;
+    this.onNotice(MODES.find(m => m.id === mode)?.name || 'Classic Endless');
+    this.onUpdate(this.getStats());
+    if (!this.raf) this.loop();
+  }
+
+  makeBot(index) {
+    const angle = random(0, Math.PI * 2);
+    const rad = random(250, 960);
+    const x = clamp(WORLD.width / 2 + Math.cos(angle) * rad, 110, WORLD.width - 110);
+    const y = clamp(WORLD.height / 2 + Math.sin(angle) * rad, 110, WORLD.height - 110);
+    const skin = SKINS[Math.floor(Math.random() * SKINS.length)];
+    const startMass = this.mode === 'giant' ? Math.round(random(350, 1400)) : newWormSpawnMass();
+    const bot = createWorm({
+      x, y,
+      angle: random(-Math.PI, Math.PI),
+      name: `${BOT_NAMES[index % BOT_NAMES.length]}${index >= BOT_NAMES.length ? ` ${Math.floor(index / BOT_NAMES.length) + 1}` : ''}`,
+      skin,
+      player: false,
+      mass: startMass,
+      ai: index
+    });
+    bot.baseSpeed = 136 + Math.random() * 26;
+    bot.speed = bot.baseSpeed;
+    bot.think = Math.random() * 0.25;
+    bot.spawnProtectedUntil = this.elapsed + 3;
+    return bot;
+  }
+
+  spawnFood(x = random(70, WORLD.width - 70), y = random(70, WORLD.height - 70), forcedType = null, fromKill = false, opts = null) {
+    const type = forcedType || weightedPick(FOOD_TYPES);
+    const item = createFood(x, y, type, Math.random() * 6.28);
+    if (opts?.r) item.r = opts.r;
+    item.fromKill = fromKill;
+    item.isOrb = Boolean(opts?.isOrb);
+    item.orbColor = opts?.orbColor || type.color;
+    item.isStar = Boolean(opts?.isStar);
+    item.expiresAt = opts?.ttl ? this.elapsed + opts.ttl : 0;
+    item._eaten = false;
+    item._idx = this.food.length;
+    this.food.push(item);
+    return item;
+  }
+
+  // Transforms any defeated worm into a thick, glowing ribbon of food matching its EXACT size, thickness & dead shape!
+  spawnDeadWormLoot(worm) {
+    if (!worm) return;
+    const segs = segmentsForMass(worm.mass || STARTER_WORM_MASS);
+    const wormR = worm.r || 14;
+    const totalLootValue = Math.max(25, Math.round((worm.mass || STARTER_WORM_MASS) * 0.78));
+    const dropCount = clamp(Math.round(segs * 1.15), 14, 110);
+    const baseOrbRadius = clamp(wormR * 0.48, 7.2, 20);
+    const perOrbValue = Math.max(3, Math.round(totalLootValue / dropCount));
+    const positions = trailFoodPositions(worm, dropCount);
+
+    for (let i = 0; i < positions.length; i++) {
+      const pt = positions[i];
+      const isStar = i > 0 && i % 10 === 0;
+      const orbColor = isStar ? '#ffd83d' : getSkinColorForIndex(worm.skin, i);
+      const orbR = clamp(baseOrbRadius * (pt.taper || 1) * (isStar ? 1.15 : 1), 6.5, 22);
+      const orbVal = isStar ? Math.round(perOrbValue * 1.65) : perOrbValue;
+      this.spawnFood(
+        clamp(pt.x, 56, WORLD.width - 56),
+        clamp(pt.y, 56, WORLD.height - 56),
+        { name: 'Worm Loot', emoji: '✨', color: orbColor, value: orbVal, weight: 1 },
+        true,
+        { r: orbR, isOrb: true, orbColor, isStar, ttl: 42 }
+      );
+    }
+  }
+
+  removeFoodItem(item) {
+    if (!item || item._eaten) return;
+    item._eaten = true;
+    let idx = item._idx;
+    if (typeof idx !== 'number' || this.food[idx] !== item) {
+      idx = this.food.indexOf(item);
+      if (idx === -1) return;
+    }
+    const last = this.food.pop();
+    if (last && last !== item) {
+      this.food[idx] = last;
+      last._idx = idx;
+    }
+    item._idx = -1;
+  }
+
+  spawnPower() {
+    const type = POWERUPS[Math.floor(Math.random() * POWERUPS.length)];
+    this.powerItems.push({ x: random(110, WORLD.width - 110), y: random(110, WORLD.height - 110), r: 19, type, phase: Math.random() * 6.28 });
+  }
+
+  spawnMegaCrown() {
+    const maxR = this.mode === 'battle' ? Math.max(140, this.arenaRadius - 140) : 820;
+    const a = random(0, Math.PI * 2);
+    const d = random(180, maxR);
+    const x = clamp(WORLD.width / 2 + Math.cos(a) * d, 180, WORLD.width - 180);
+    const y = clamp(WORLD.height / 2 + Math.sin(a) * d, 180, WORLD.height - 180);
+    this.megaCrown = { x, y, r: 28, active: true, life: 24, phase: 0 };
+    this.onStreak?.('👑 MEGA CROWN SPAWNED!');
+    this.onSound?.('power');
+  }
+
+  addPopup(x, y, text, color = '#ffe56b') {
+    if (!this.popups) return;
+    if (this.popups.length >= 18) this.popups.shift();
+    this.popups.push({ x, y, text, color, life: 1.0, max: 1.0 });
+  }
+
+  addParticles(x, y, color, count = 8) {
+    if (this.save?.workshop?.particles === false) return;
+    const { maxParticles } = this.getQualityProfile();
+    const adaptiveCap = this._fpsAvg < 45 ? Math.floor(maxParticles * 0.5) : maxParticles;
+    const budget = Math.max(0, adaptiveCap - this.particles.length);
+    const actual = Math.min(count, budget);
+    if (actual <= 0) return;
+    const burst = createParticleBurst(x, y, color, actual);
+    for (let i = 0; i < burst.length; i++) this.particles.push(burst[i]);
+  }
+
+  loop = (now = performance.now()) => {
+    if (!this.raf && this.state === 'menu') return;
+    const rawDt = (now - (this.last || now)) / 1000;
+    this.last = now;
+    const dt = Math.min(0.033, Math.max(0.001, rawDt));
+    if (rawDt > 0.002 && rawDt < 0.25) {
+      this._fpsAvg = this._fpsAvg * 0.92 + (1 / rawDt) * 0.08;
+    }
+    if (this.state === 'playing') this.update(dt);
+    this.render(now);
+    this.raf = requestAnimationFrame(this.loop);
+  }
+
+  stopLoop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; this.last = 0; }
+  pause() { if (this.state === 'playing') { this.state = 'paused'; this.boost = false; this.onUpdate(this.getStats()); } }
+  resume() { if (this.state === 'paused') { this.state = 'playing'; this.last = performance.now(); } }
+  setSteering(angle) { if (Number.isFinite(angle)) this.pointerAngle = angle; }
+  setBoost(active) { this.boost = !!active; }
+  setZoom(value) { this.viewZoom = clampZoom(value); return this.viewZoom; }
+  zoomBy(delta) { return this.setZoom(this.viewZoom + delta); }
+
+  getEffectiveZoom() {
+    const base = this.viewZoom * (this.autoZoom || 1);
+    return this.isPowerActive('zoom') ? Math.max(0.56, base * 0.84) : clamp(base, 0.58, 1.65);
+  }
+
+  getStats() {
+    return {
+      score: Math.round(this.totalScore),
+      mass: this.player?.mass || 0,
+      length: this.player ? segmentsForMass(this.player.mass) : 0,
+      rank: this.getRank(),
+      time: this.elapsed,
+      kills: this.kills,
+      killStreak: this.killStreak || 0,
+      food: this.foodEaten,
+      coins: this.coinsEarned,
+      gems: this.gemsEarned,
+      timeLeft: this.timeLeft,
+      mode: this.mode,
+      powerups: this.player?.powerups || {},
+      powerupsCollected: this.powerupsCollected
+    };
+  }
+
+  getRank() {
+    if (!this.player) return 0;
+    let rank = 1;
+    const ps = this.player.score;
+    for (let i = 0; i < this.bots.length; i++) {
+      const b = this.bots[i];
+      if (b.alive && b.score > ps) rank++;
+    }
+    return rank;
+  }
+
+  isPowerActive(id) { return powerupIsActive(this.player, id, this.elapsed); }
+
+  updateLeaderBadge() {
+    let leader = this.player;
+    if (leader) leader.isLeader = false;
+    for (let i = 0; i < this.bots.length; i++) {
+      const b = this.bots[i];
+      b.isLeader = false;
+      if (b.alive && (!leader || b.score > leader.score)) leader = b;
+    }
+    if (leader) leader.isLeader = true;
+  }
+
+  update(dt) {
+    this.elapsed += dt;
+    this.frame++;
+
+    if (this.killStreakTimer > 0) {
+      this.killStreakTimer -= dt;
+      if (this.killStreakTimer <= 0) this.killStreak = 0;
+    }
+
+    if (this.mode === 'time') {
+      this.timeLeft = Math.max(0, 180 - this.elapsed);
+      if (this.timeLeft <= 0) { this.end('time'); return; }
+    }
+    if (this.mode === 'battle') {
+      this.arenaRadius = Math.max(300, 1120 - this.elapsed * 5.3);
+      const d = Math.hypot(this.player.x - WORLD.width / 2, this.player.y - WORLD.height / 2);
+      if (d > this.arenaRadius) { this.damagePlayer('arena'); if (this.state !== 'playing') return; }
+    }
+    if (this.mode === 'survival' && this.elapsed > 45) {
+      for (let i = 0; i < this.bots.length; i++) {
+        this.bots[i].baseSpeed = Math.min(205, this.bots[i].baseSpeed + dt * 0.25);
+      }
+    }
+
+    // Expire old uneaten death/boost orbs so arena never accumulates lag.
+    if (this.frame % 15 === 0) {
+      for (let i = this.food.length - 1; i >= 0; i--) {
+        const f = this.food[i];
+        if (f.expiresAt && this.elapsed >= f.expiresAt) this.removeFoodItem(f);
+      }
+    }
+
+    this.foodHash.rebuild(this.food);
+
+    this._rivalsBuf.length = 0;
+    if (this.player) {
+      computeWormBounds(this.player);
+      this._rivalsBuf.push(this.player);
+    }
+    for (let i = 0; i < this.bots.length; i++) {
+      const b = this.bots[i];
+      if (b.alive) {
+        computeWormBounds(b);
+        this._rivalsBuf.push(b);
+      }
+    }
+
+    this.updatePlayer(dt);
+
+    let anyBotAlive = false;
+    for (let i = 0; i < this.bots.length; i++) {
+      const bot = this.bots[i];
+      if (bot.alive) {
+        this.updateBot(bot, dt);
+        if (this.mode === 'battle' && bot.alive) {
+          const bd = Math.hypot(bot.x - WORLD.width / 2, bot.y - WORLD.height / 2);
+          if (bd > this.arenaRadius + 10) this.killBot(bot, false, 'arena');
+        }
+        if (bot.alive) anyBotAlive = true;
+      } else if (this.mode !== 'battle' && this.elapsed > bot.respawnAt) {
+        this.bots[i] = this.makeBot(i);
+        anyBotAlive = true;
+      }
+    }
+
+    if (this.mode === 'battle' && !anyBotAlive) {
+      this.end('victory');
+      return;
+    }
+
+    this.updateFood();
+    this.updatePowerups();
+    this.updateMegaCrown(dt);
+    this.updateCoins(dt);
+    this.updateParticles(dt);
+    this.updatePopups(dt);
+    this.checkCollisions();
+    if (this.state !== 'playing') return;
+
+    this.updateLeaderBadge();
+
+    if (this.food.length < this._foodTarget) {
+      const need = Math.min(6, this._foodTarget - this.food.length);
+      for (let i = 0; i < need; i++) this.spawnFood();
+    }
+    if (this.powerItems.length < 13 && Math.random() < dt * 0.8) this.spawnPower();
+
+    // Smooth logarithmic camera zoom-out as worm grows huge (1.02 at starter -> 0.66 at colossal).
+    const targetAutoZoom = clamp(1.04 - Math.log10(Math.max(1, (this.player.mass || 50) / 40)) * 0.16, 0.66, 1.02);
+    this.autoZoom += (targetAutoZoom - this.autoZoom) * (1 - Math.exp(-3.2 * dt));
+
+    const cameraZoom = this.getEffectiveZoom();
+    this.camera.follow(this.player, this.canvas, { width: WORLD.width, height: WORLD.height }, dt, cameraZoom);
+    this.bestMass = Math.max(this.bestMass, this.player.mass);
+    if (this.frame % 6 === 0) this.onUpdate(this.getStats());
+  }
+
+  steerAwayFromWalls(worm, angle) {
+    const margin = 88;
+    let desired = angle;
+    if (worm.x < margin) desired = angleLerp(desired, 0, 0.22);
+    if (worm.x > WORLD.width - margin) desired = angleLerp(desired, Math.PI, 0.22);
+    if (worm.y < margin) desired = angleLerp(desired, Math.PI / 2, 0.22);
+    if (worm.y > WORLD.height - margin) desired = angleLerp(desired, -Math.PI / 2, 0.22);
+    return desired;
+  }
+
+  updatePlayer(dt) {
+    const p = this.player;
+    if (!p) return;
+    // Fair proportional boost drain synced cleanly between mass and score.
+    const useBoost = this.boost && p.mass > MIN_WORM_MASS + 1;
+    if (useBoost) {
+      const drainRate = 12 + Math.min(28, p.mass * 0.008);
+      const drain = drainRate * dt;
+      p.mass = Math.max(MIN_WORM_MASS, p.mass - drain);
+      p.score = Math.max(MIN_WORM_MASS, p.score - drain);
+      this.totalScore = Math.round(p.score);
+      if (this.elapsed - p.lastDrop >= 0.22) {
+        const tail = getWormTailPoint(p);
+        const orbColor = p.skin?.a || '#fff1a6';
+        const orbVal = Math.max(4, Math.round(drainRate * 0.16));
+        this.spawnFood(
+          clamp(tail.x, 54, WORLD.width - 54),
+          clamp(tail.y, 54, WORLD.height - 54),
+          { name: 'Boost Orb', emoji: '✨', color: orbColor, value: orbVal, weight: 1 },
+          false,
+          { r: clamp(p.r * 0.34, 5.5, 11), isOrb: true, orbColor, ttl: 20 }
+        );
+        p.lastDrop = this.elapsed;
+      }
+    }
+    const target = this.steerAwayFromWalls(p, this.pointerAngle);
+    updateWormTrail(p, dt, target, WORLD, useBoost);
+    computeWormBounds(p);
+    this.collectForWorm(p, true);
+    expirePowerups(p, this.elapsed);
+  }
+
+  updateBot(bot, dt) {
+    bot.think -= dt;
+    if (bot.think <= 0) {
+      bot.think = random(0.14, 0.34);
+      const rivals = this._rivalsBuf && this._rivalsBuf.length ? this._rivalsBuf : (this.player ? [this.player, ...(this.bots || [])] : (this.bots || []));
+      bot.targetAngle = chooseBotAngle(bot, rivals, this.food || [], WORLD, {
+        foodHash: this.foodHash,
+        mode: this.mode,
+        arenaRadius: this.arenaRadius,
+        megaCrown: this.megaCrown
+      });
+    }
+    const botBoost = Boolean(bot.wantBoost) && bot.mass > MIN_WORM_MASS + 10;
+    if (botBoost) {
+      const drainRate = 11 + Math.min(24, bot.mass * 0.007);
+      const drain = drainRate * dt;
+      bot.mass = Math.max(MIN_WORM_MASS, bot.mass - drain);
+      bot.score = Math.max(MIN_WORM_MASS, bot.score - drain);
+      if (this.elapsed - (bot.lastDrop || 0) >= 0.3 && this.food) {
+        const tail = getWormTailPoint(bot);
+        const orbColor = bot.skin?.a || '#fff1a6';
+        this.spawnFood(
+          clamp(tail.x, 54, WORLD.width - 54),
+          clamp(tail.y, 54, WORLD.height - 54),
+          { name: 'Boost Orb', emoji: '✨', color: orbColor, value: Math.max(4, Math.round(drainRate * 0.16)), weight: 1 },
+          false,
+          { r: clamp(bot.r * 0.34, 5.5, 11), isOrb: true, orbColor, ttl: 18 }
+        );
+        bot.lastDrop = this.elapsed;
+      }
+    }
+    updateWormTrail(bot, dt, bot.targetAngle ?? bot.angle, WORLD, botBoost);
+    computeWormBounds(bot);
+    if (!this.isSpawnProtected(bot) && touchesWorldWall(bot, WORLD, 24)) {
+      this.killBot(bot, false, 'wall');
+      return;
+    }
+    this.collectForWorm(bot, false);
+  }
+
+  collectForWorm(worm, isPlayer) {
+    const magnet = isPlayer && this.isPowerActive('magnet');
+    const range = magnet ? 195 : (worm.r || 12) + 15;
+    const eatFood = f => {
+      if (!f || f._eaten) return;
+      const growthMult = isPlayer && this.isPowerActive('food') ? 2 : 1;
+      const scoreMult = isPlayer && this.isPowerActive('double') ? 2 : 1;
+      const massGain = foodMassGain(f.type.value, growthMult);
+      const scoreGain = Math.round(f.type.value * scoreMult);
+      worm.mass += massGain;
+      worm.score += scoreGain;
+      worm.food++;
+      if (isPlayer) {
+        this.totalScore = Math.round(worm.score);
+        this.foodEaten++;
+        this.coinsEarned += Math.max(1, Math.round(f.type.value / 25));
+        if (this.save) {
+          const xpGain = (f.type.value / 14) * (this.isPowerActive('xp') ? 2 : 1);
+          this._xpRemainder = (this._xpRemainder || 0) + xpGain;
+          if (this._xpRemainder >= 1) {
+            const whole = Math.floor(this._xpRemainder);
+            this.save.xp += whole;
+            this._xpRemainder -= whole;
+          }
+        }
+        this.addParticles(f.x, f.y, f.orbColor || f.type.color, 3);
+        if (this.elapsed - this.lastCollectSound > 0.085) {
+          this.onSound('collect');
+          this.lastCollectSound = this.elapsed;
+        }
+      }
+    };
+
+    if (this.foodHash && this.foodHash.items.length > 0) {
+      const nearby = this.foodHash.query(worm.x, worm.y, range + 22, this._queryBuf);
+      for (let i = 0; i < nearby.length; i++) {
+        const f = nearby[i];
+        if (f._eaten) continue;
+        const limit = range + (f.r || 6);
+        const dx = worm.x - f.x;
+        const dy = worm.y - f.y;
+        if (dx * dx + dy * dy < limit * limit) {
+          this.removeFoodItem(f);
+          eatFood(f);
+        }
+      }
+    } else {
+      for (let i = this.food.length - 1; i >= 0; i--) {
+        const f = this.food[i];
+        if (distance(worm, f) < range + (f.r || 6)) {
+          this.food.splice(i, 1);
+          eatFood(f);
+        }
+      }
+    }
+
+    if (isPlayer && this.isPowerActive('gold') && Math.random() < 0.005) {
+      this.spawnFood(
+        clamp(worm.x + random(-180, 180), 70, WORLD.width - 70),
+        clamp(worm.y + random(-180, 180), 70, WORLD.height - 70),
+        FOOD_TYPES[15],
+        false
+      );
+    }
+  }
+
+  attractForWorm(worm) {
+    const magnet = worm.player && this.isPowerActive('magnet');
+    const range = magnet ? 480 : 195 + (worm.r || 12) * 1.4;
+    const strength = magnet ? 0.11 : 0.065;
+    const mouth = getWormMouthPoint(worm);
+    const nearby = this.foodHash.query(mouth.x, mouth.y, range, this._queryBuf);
+    for (let i = 0; i < nearby.length; i++) {
+      const f = nearby[i];
+      if (!f._eaten) foodAttract(f, mouth, range, strength);
+    }
+  }
+
+  updateFood() {
+    for (let i = 0; i < this.food.length; i++) this.food[i].phase += 0.032;
+    if (this.player) this.attractForWorm(this.player);
+    for (let i = 0; i < this.bots.length; i++) {
+      if (this.bots[i].alive) this.attractForWorm(this.bots[i]);
+    }
+  }
+
+  updatePowerups() {
+    for (let i = this.powerItems.length - 1; i >= 0; i--) {
+      const item = this.powerItems[i];
+      item.phase += 0.04;
+      if (distance(this.player, item) < this.player.r + item.r) {
+        this.powerItems.splice(i, 1);
+        activatePowerup(this.player, item.type, this.elapsed);
+        this.powerupsCollected++;
+        if (item.type.id === 'xp') this.gemsEarned++;
+        this.onSound('power');
+        this.addParticles(item.x, item.y, item.type.color, 14);
+        this.addPopup(item.x, item.y - 16, `${displayText(item.type.icon)} ${displayText(item.type.name)}`, item.type.color);
+        this.onNotice(`${displayText(item.type.name)} ACTIVATED`);
+        if (this.powerItems.length < 9) this.spawnPower();
+      }
+    }
+  }
+
+  updateMegaCrown(dt) {
+    if (!this.megaCrown && this.elapsed >= this.nextCrownAt) {
+      this.spawnMegaCrown();
+      this.nextCrownAt = this.elapsed + 42;
+    }
+    const mc = this.megaCrown;
+    if (!mc || !mc.active) return;
+    mc.phase += dt * 4;
+    mc.life -= dt;
+    if (mc.life <= 0) {
+      this.megaCrown = null;
+      return;
+    }
+
+    if (this.player && distance(this.player, mc) < this.player.r + mc.r + 6) {
+      this.megaCrown = null;
+      this.player.score += 350;
+      this.player.mass += 280;
+      this.totalScore = Math.round(this.player.score);
+      this.coinsEarned += 35;
+      this.gemsEarned += 1;
+      activatePowerup(this.player, POWERUPS[0], this.elapsed);
+      this.camera.addShake(9);
+      this.addParticles(mc.x, mc.y, '#ffd94a', 24);
+      this.addPopup(mc.x, mc.y - 24, '👑 +350 · +35 🪙', '#ffe66d');
+      this.onSound('crown');
+      this.onStreak?.('👑 MEGA CROWN CLAIMED! +35 🪙');
+      return;
+    }
+
+    for (let i = 0; i < this.bots.length; i++) {
+      const bot = this.bots[i];
+      if (!bot.alive) continue;
+      if (distance(bot, mc) < bot.r + mc.r) {
+        this.megaCrown = null;
+        bot.score += 350;
+        bot.mass += 280;
+        this.addParticles(mc.x, mc.y, '#ffd94a', 16);
+        this.onNotice(`👑 ${bot.name} CLAIMED THE CROWN!`);
+        return;
+      }
+    }
+  }
+
+  updateCoins(dt) {
+    const coinMag = this.isPowerActive('coin');
+    for (let i = this.coins.length - 1; i >= 0; i--) {
+      const c = this.coins[i];
+      c.life -= dt;
+      const pull = coinMag ? 270 : 105;
+      const dx = this.player.x - c.x;
+      const dy = this.player.y - c.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < pull * pull) {
+        const rate = coinMag ? 0.12 : 0.065;
+        c.x += dx * rate;
+        c.y += dy * rate;
+      }
+      const grab = (this.player.r || 12) + 14;
+      if (d2 < grab * grab) {
+        this.coinsEarned += c.value;
+        this.addParticles(c.x, c.y, '#ffda54', 5);
+        this.addPopup(c.x, c.y - 10, `+${c.value} 🪙`, '#ffe066');
+        this.coins.splice(i, 1);
+      } else if (c.life <= 0) {
+        this.coins.splice(i, 1);
+      }
+    }
+  }
+
+  updateParticles(dt) { stepParticles(this.particles, dt); }
+
+  updatePopups(dt) {
+    for (let i = this.popups.length - 1; i >= 0; i--) {
+      const pop = this.popups[i];
+      pop.life -= dt;
+      pop.y -= 36 * dt;
+      if (pop.life <= 0) this.popups.splice(i, 1);
+    }
+  }
+
+  bodyCollision(head, owner) { return bodyHitsTrail(head, owner); }
+  isSpawnProtected(worm) { return spawnProtectionRemaining(worm, this.elapsed) > 0; }
+
+  drawSpawnShield(ctx, worm, now, view = null) {
+    if (!this.isSpawnProtected(worm)) return;
+    if (view && worm._bounds) {
+      if (worm._bounds.maxX + 40 < view.minX || worm._bounds.minX - 40 > view.maxX ||
+          worm._bounds.maxY + 40 < view.minY || worm._bounds.minY - 40 > view.maxY) return;
+    }
+    const points = bodyPoints(worm);
+    const pulse = 1 + Math.sin(now * 0.012) * 0.045;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (points.length) {
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i += 2) ctx.lineTo(points[i].x, points[i].y);
+      ctx.lineTo(worm.x, worm.y);
+      ctx.strokeStyle = 'rgba(93,220,255,0.34)';
+      ctx.lineWidth = (worm.r + 7) * 2 * pulse;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(worm.x, worm.y, (worm.r + 12) * pulse, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(112,229,255,0.14)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(218,250,255,0.95)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    const shieldSp = this.getEmojiSprite('🛡️', 18);
+    if (shieldSp) ctx.drawImage(shieldSp, worm.x + 25 - shieldSp.width * 0.5, worm.y - 25 - shieldSp.height * 0.5);
+    ctx.restore();
+  }
+
+  checkCollisions() {
+    const p = this.player;
+    if (!p) return;
+
+    for (let i = 0; i < this.bots.length; i++) {
+      const b = this.bots[i];
+      if (!b.alive) continue;
+      if (!canWormsCollide(p, b, this.elapsed)) continue;
+
+      if (this.bodyCollision(p, b)) {
+        if (this.isPowerActive('shield')) {
+          delete p.powerups.shield;
+          p.spawnProtectedUntil = Math.max(p.spawnProtectedUntil || 0, this.elapsed + 0.9);
+          this.camera?.addShake?.(8);
+          this.onSound?.('shield');
+          this.addParticles(p.x, p.y, '#7ceaff', 18);
+          this.addPopup?.(p.x, p.y - 20, '🛡️ SHIELD BLOCK!', '#8aeaff');
+          this.onNotice('SHIELD BLOCKED A HIT');
+        } else {
+          this.camera?.addShake?.(12);
+          this.end('collision');
+          return;
+        }
+      }
+
+      if (this.bodyCollision(b, p)) {
+        this.killBot(b, true, 'rival');
+        continue;
+      }
+
+      const headOutcome = headsCollide(p, b);
+      if (headOutcome === 'b') {
+        this.killBot(b, true, 'rival');
+        continue;
+      } else if (headOutcome === 'a' || headOutcome === 'both') {
+        if (this.isPowerActive('shield')) {
+          delete p.powerups.shield;
+          p.spawnProtectedUntil = Math.max(p.spawnProtectedUntil || 0, this.elapsed + 0.9);
+          this.camera?.addShake?.(8);
+          this.onSound?.('shield');
+          this.addParticles(p.x, p.y, '#7ceaff', 18);
+          this.onNotice('SHIELD BLOCKED A HIT');
+          if (headOutcome === 'both') this.killBot(b, true, 'rival');
+        } else {
+          if (headOutcome === 'both') this.killBot(b, false, 'rival');
+          this.camera?.addShake?.(12);
+          this.end('collision');
+          return;
+        }
+      }
+    }
+
+    if (this.frame % 2 === 0) {
+      for (let i = 0; i < this.bots.length; i++) {
+        const a = this.bots[i];
+        if (!a.alive) continue;
+        for (let j = i + 1; j < this.bots.length; j++) {
+          const b = this.bots[j];
+          if (!b.alive || !canWormsCollide(a, b, this.elapsed)) continue;
+          const aHitsB = this.bodyCollision(a, b);
+          const bHitsA = this.bodyCollision(b, a);
+          if (aHitsB) this.killBot(a, false, 'rival');
+          if (bHitsA) this.killBot(b, false, 'rival');
+          if (a.alive && b.alive) {
+            const headRes = headsCollide(a, b);
+            if (headRes === 'a' || headRes === 'both') this.killBot(a, false, 'rival');
+            if (headRes === 'b' || headRes === 'both') this.killBot(b, false, 'rival');
+          }
+          if (!a.alive) break;
+        }
+      }
+    }
+
+    if (!this.isSpawnProtected(p) && touchesWorldWall(p, WORLD, 25)) {
+      this.camera?.addShake?.(12);
+      this.end('wall');
+    }
+  }
+
+  killBot(bot, credited, reason = 'rival') {
+    if (!bot.alive) return;
+    bot.alive = false;
+    bot.deathReason = reason;
+    bot.respawnAt = this.elapsed + 1.5;
+
+    // Exact-shape, exact-size, exact-thickness luminous food drop!
+    this.spawnDeadWormLoot(bot);
+
+    const coinDrop = 8 + Math.floor((bot.mass || 50) / 80);
+    this.coins.push({ x: bot.x, y: bot.y, value: coinDrop, life: 18 });
+    this.addParticles(bot.x, bot.y, bot.skin.a, 18);
+
+    if (credited) {
+      this.kills++;
+      this.player.kills++;
+      this.killStreak = this.killStreakTimer > 0 ? Math.min(5, this.killStreak + 1) : 1;
+      this.killStreakTimer = 14;
+      const bonus = STREAK_BONUS[this.killStreak] || 0;
+      if (bonus > 0) {
+        this.coinsEarned += bonus;
+        this.player.score += bonus * 3;
+        this.totalScore = Math.round(this.player.score);
+      }
+      this.camera?.addShake?.(6 + this.killStreak * 1.2);
+      this.onSound?.('kill', this.killStreak);
+      const streakLabel = STREAK_LABELS[this.killStreak];
+      if (streakLabel) {
+        this.onStreak?.(`🔥 ${streakLabel} +${bonus} 🪙`);
+        this.addPopup(bot.x, bot.y - 24, `${streakLabel} +${bonus} 🪙`, '#ffde59');
+      } else {
+        this.onNotice(`💥 ${bot.name} ELIMINATED + COINS`);
+        this.addPopup(bot.x, bot.y - 20, '💥 ELIMINATED!', '#7ef5b5');
+      }
+    }
+  }
+
+  damagePlayer(reason) {
+    if (this.isSpawnProtected(this.player)) {
+      this.onNotice('SPAWN SHIELD ACTIVE');
+      return;
+    }
+    if (this.isPowerActive('shield')) {
+      delete this.player.powerups.shield;
+      this.onSound?.('shield');
+      this.camera?.addShake?.(8);
+      this.onNotice('SHIELD BLOCKED ARENA DAMAGE');
+      this.player.x = clamp(this.player.x, WORLD.width / 2 - this.arenaRadius + 60, WORLD.width / 2 + this.arenaRadius - 60);
+      this.player.y = clamp(this.player.y, WORLD.height / 2 - this.arenaRadius + 60, WORLD.height / 2 + this.arenaRadius - 60);
+    } else {
+      this.camera?.addShake?.(12);
+      this.end(reason);
+    }
+  }
+
+  end(reason) {
+    if (this.state !== 'playing') return;
+    this.state = 'gameover';
+    this.boost = false;
+    // Burst player's dead body into its exact luminous food shape on fatal collision/wall death
+    if (this.player && ['collision', 'wall', 'arena'].includes(reason)) {
+      this.player.alive = false;
+      this.spawnDeadWormLoot(this.player);
+      this.addParticles(this.player.x, this.player.y, this.player.skin?.a || '#ffe16e', 24);
+    }
+    const finalScore = Math.round(this.player?.score ?? this.totalScore);
+    this.totalScore = finalScore;
+    const summary = {
+      score: finalScore,
+      mass: this.player.mass,
+      length: segmentsForMass(this.player.mass),
+      time: this.elapsed,
+      kills: this.kills,
+      food: this.foodEaten,
+      coins: this.coinsEarned,
+      powerups: this.powerupsCollected,
+      reason,
+      mode: this.mode
+    };
+    this.lastSummary = summary;
+    this.onGameOver(summary);
+  }
+
+  continueAfterReward() {
+    if (this.state !== 'gameover' || !this.player || !this.lastSummary || !['collision', 'wall', 'arena'].includes(this.lastSummary.reason)) return false;
+    this.state = 'playing';
+    this.boost = false;
+    this.player.alive = true;
+    this.player.spawnProtectedUntil = this.elapsed + 4;
+    this.lastSummary = null;
+    this.runFinalized = false;
+    this.last = performance.now();
+    this.onNotice('REVIVED · 4s SPAWN SHIELD');
+    this.onUpdate(this.getStats());
+    return true;
+  }
+
+  finalizeRun() {
+    if (this.state !== 'gameover' || !this.lastSummary || this.runFinalized || !this.save) return null;
+    const summary = this.lastSummary;
+    this.runFinalized = true;
+    this.save.gamesPlayed++;
+    this.save.totalFood += this.foodEaten;
+    this.save.totalKills += this.kills;
+    this.save.totalScore += this.totalScore;
+    this.save.coins += this.coinsEarned + Math.floor(this.totalScore / 180);
+    this.save.xp += Math.floor(this.totalScore / 5) + Math.floor(this.elapsed);
+    this.save.bestScore = Math.max(this.save.bestScore, this.totalScore);
+    this.save.longestWorm = Math.max(this.save.longestWorm, summary.length);
+    this.save.bestTime = Math.max(this.save.bestTime, this.elapsed);
+    return summary;
+  }
+
+  render(now) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const w = this.cssWidth;
+    const h = this.cssHeight;
+    const dpr = this.dpr || 1;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.state === 'menu') {
+      ctx.fillStyle = this.currentTheme?.bg || '#92c96b';
+      ctx.fillRect(0, 0, w, h);
+      this.drawIdle(ctx, w, h, now);
+      return;
+    }
+
+    const camera = this.player ? this.camera : { x: WORLD.width / 2, y: WORLD.height / 2, shakeX: 0, shakeY: 0 };
+    const zoom = this.player ? this.getEffectiveZoom() : this.viewZoom;
+    const camX = camera.x + (camera.shakeX || 0);
+    const camY = camera.y + (camera.shakeY || 0);
+
+    const halfW = w / (2 * zoom);
+    const halfH = h / (2 * zoom);
+    const view = {
+      minX: camX - halfW - 60,
+      maxX: camX + halfW + 60,
+      minY: camY - halfH - 60,
+      maxY: camY + halfH + 60
+    };
+
+    ctx.fillStyle = this.currentTheme?.bg || '#92c96b';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(w * 0.5 - camX * zoom, h * 0.5 - camY * zoom);
+    ctx.scale(zoom, zoom);
+
+    this.drawArena(ctx, view);
+
+    // Pre-rendered Food & Exact-Size Luminous Worm-Loot Orbs with strict viewport culling
+    const foodStyle = this.save?.workshop?.foodStyle || 'classic';
+    for (let i = 0; i < this.food.length; i++) {
+      const f = this.food[i];
+      if (f.x < view.minX || f.x > view.maxX || f.y < view.minY || f.y > view.maxY) continue;
+      const pulse = 1 + Math.sin(now * 0.004 + f.phase) * 0.09;
+
+      if (f.isOrb) {
+        const sp = this.getLootOrbSprite(f.orbColor || f.type.color, f.isStar);
+        if (sp) {
+          // Sprite orb body radius is 17px inside 64px canvas -> scale directly to exact orb radius f.r!
+          const drawSize = (64 / 17) * (f.r || 10) * pulse;
+          const half = drawSize * 0.5;
+          const fading = f.expiresAt && (f.expiresAt - this.elapsed) < 4;
+          if (fading) ctx.globalAlpha = clamp((f.expiresAt - this.elapsed) / 4, 0.15, 1);
+          ctx.drawImage(sp, f.x - half, f.y - half, drawSize, drawSize);
+          if (fading) ctx.globalAlpha = 1;
+        }
+        continue;
+      }
+
+      const sprite = this._spriteCache.get(`f:${foodStyle}:${f.type.name}`);
+      if (sprite) {
+        const size = 56 * pulse;
+        ctx.drawImage(sprite, f.x - size * 0.5, f.y - size * 0.5, size, size);
+      } else {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = f.type.color;
+        ctx.fill();
+      }
+    }
+
+    const coinSprite = this._spriteCache.get('coin');
+    for (let i = 0; i < this.coins.length; i++) {
+      const c = this.coins[i];
+      if (c.x < view.minX || c.x > view.maxX || c.y < view.minY || c.y > view.maxY) continue;
+      if (coinSprite) ctx.drawImage(coinSprite, c.x - 14, c.y - 14);
+    }
+
+    for (let i = 0; i < this.powerItems.length; i++) {
+      const item = this.powerItems[i];
+      if (item.x < view.minX || item.x > view.maxX || item.y < view.minY || item.y > view.maxY) continue;
+      const bob = Math.sin(now * 0.004 + item.phase) * 5;
+      const sprite = this._spriteCache.get(`p:${item.type.id}`);
+      if (sprite) ctx.drawImage(sprite, item.x - 36, item.y + bob - 36, 72, 72);
+    }
+
+    if (this.megaCrown && this.megaCrown.active) {
+      const mc = this.megaCrown;
+      if (mc.x >= view.minX - 50 && mc.x <= view.maxX + 50 && mc.y >= view.minY - 50 && mc.y <= view.maxY + 50) {
+        const pulse = 1 + Math.sin(now * 0.008) * 0.1;
+        const crownSprite = this._spriteCache.get('mega:crown');
+        if (crownSprite) {
+          const s = 96 * pulse;
+          ctx.drawImage(crownSprite, mc.x - s * 0.5, mc.y - s * 0.5, s, s);
+        }
+        ctx.font = '900 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff9d1';
+        ctx.fillText(`MEGA CROWN · ${Math.ceil(mc.life)}s`, mc.x, mc.y - 38);
+      }
+    }
+
+    for (let i = 0; i < this.bots.length; i++) {
+      const bot = this.bots[i];
+      if (!bot.alive) continue;
+      drawWorm(ctx, bot, bot.skin, now, zoom, view);
+      this.drawSpawnShield(ctx, bot, now, view);
+    }
+
+    if (this.player && this.player.alive !== false) {
+      drawWorm(ctx, this.player, this.player.skin, now, zoom, view);
+      this.drawSpawnShield(ctx, this.player, now, view);
+      const emojiSp = this.getEmojiSprite(this.save?.workshop?.emoji || '🐛', 17);
+      if (emojiSp) {
+        ctx.drawImage(emojiSp, this.player.x + 29 - emojiSp.width * 0.5, this.player.y - 24 - emojiSp.height * 0.5);
+      }
+    }
+
+    if (this.save?.workshop?.particles !== false && this.particles.length) {
+      for (let i = 0; i < this.particles.length; i++) {
+        const p = this.particles[i];
+        if (p.x < view.minX || p.x > view.maxX || p.y < view.minY || p.y > view.maxY) continue;
+        ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    if (this.popups.length) {
+      ctx.font = '900 13px system-ui';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < this.popups.length; i++) {
+        const pop = this.popups[i];
+        ctx.globalAlpha = clamp(pop.life / pop.max, 0, 1);
+        ctx.fillStyle = 'rgba(10,32,26,0.72)';
+        ctx.fillText(pop.text, pop.x + 1, pop.y + 1);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    if (this.mode === 'battle') {
+      ctx.beginPath();
+      ctx.arc(WORLD.width / 2, WORLD.height / 2, this.arenaRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,68,68,0.88)';
+      ctx.lineWidth = 6;
+      ctx.setLineDash([18, 12]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.restore();
+
+    if (this.state === 'playing' && this.player) {
+      this.drawScreenEffects(ctx, w, h, now, camX, camY, zoom);
+    }
+
+    if (this.state === 'paused') {
+      ctx.fillStyle = 'rgba(15,29,37,0.48)';
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  drawScreenEffects(ctx, w, h, now, camX, camY, zoom) {
+    const p = this.player;
+
+    if (p.boosting || this.isPowerActive('super')) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,248,195,0.24)';
+      ctx.lineWidth = 2;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const rInner = Math.min(w, h) * 0.36;
+      const rOuter = Math.max(w, h) * 0.62;
+      ctx.beginPath();
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + (now * 0.0014);
+        const offset = (now * 0.16 + i * 47) % 55;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        ctx.moveTo(cx + cos * (rInner + offset), cy + sin * (rInner + offset));
+        ctx.lineTo(cx + cos * (rOuter + offset), cy + sin * (rOuter + offset));
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const edgeDist = Math.min(p.x, WORLD.width - p.x, p.y, WORLD.height - p.y);
+    let danger = edgeDist < 170 ? clamp((170 - edgeDist) / 145, 0, 1) : 0;
+    if (this.mode === 'battle') {
+      const distCenter = Math.hypot(p.x - WORLD.width / 2, p.y - WORLD.height / 2);
+      const stormGap = this.arenaRadius - distCenter;
+      if (stormGap < 150) danger = Math.max(danger, clamp((150 - stormGap) / 150, 0, 1));
+    }
+    if (danger > 0.05) {
+      const alpha = danger * (0.22 + 0.12 * Math.sin(now * 0.014));
+      ctx.strokeStyle = `rgba(255,58,58,${alpha})`;
+      ctx.lineWidth = 20;
+      ctx.strokeRect(0, 0, w, h);
+    }
+
+    if (this.megaCrown && this.megaCrown.active) {
+      const sx = w * 0.5 + (this.megaCrown.x - camX) * zoom;
+      const sy = h * 0.5 + (this.megaCrown.y - camY) * zoom;
+      if (sx < 24 || sx > w - 24 || sy < 24 || sy > h - 24) {
+        const ang = Math.atan2(sy - h * 0.5, sx - w * 0.5);
+        const px = clamp(w * 0.5 + Math.cos(ang) * (w * 0.42), 48, w - 48);
+        const py = clamp(h * 0.5 + Math.sin(ang) * (h * 0.38), 64, h - 48);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.beginPath();
+        ctx.arc(0, 0, 17, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(20,44,36,0.85)';
+        ctx.fill();
+        ctx.strokeStyle = '#ffda47';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        const cSp = this.getEmojiSprite('👑', 15);
+        if (cSp) ctx.drawImage(cSp, -cSp.width * 0.5, -cSp.height * 0.5);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#ffda47';
+        ctx.beginPath();
+        ctx.moveTo(24, 0);
+        ctx.lineTo(17, -5);
+        ctx.lineTo(17, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  drawArena(ctx, view) {
+    const pattern = this.ensureArenaPattern();
+    const x0 = Math.max(0, view.minX);
+    const y0 = Math.max(0, view.minY);
+    const x1 = Math.min(WORLD.width, view.maxX);
+    const y1 = Math.min(WORLD.height, view.maxY);
+    if (x1 > x0 && y1 > y0) {
+      ctx.fillStyle = pattern || (this.currentTheme?.bg || '#92c96b');
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    }
+
+    if (view.minX < 90 || view.maxX > WORLD.width - 90 || view.minY < 90 || view.maxY > WORLD.height - 90) {
+      ctx.strokeStyle = 'rgba(255,243,106,0.32)';
+      ctx.lineWidth = 54;
+      ctx.strokeRect(24, 24, WORLD.width - 48, WORLD.height - 48);
+      ctx.strokeStyle = '#ffe84a';
+      ctx.lineWidth = 40;
+      ctx.strokeRect(24, 24, WORLD.width - 48, WORLD.height - 48);
+      ctx.strokeStyle = 'rgba(13,71,43,0.98)';
+      ctx.lineWidth = 7;
+      ctx.strokeRect(48, 48, WORLD.width - 96, WORLD.height - 96);
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(54, 54, WORLD.width - 108, WORLD.height - 108);
+    }
+  }
+
+  drawIdle(ctx, w, h, now) {
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.5);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.min(w, h) * 0.29, 0, Math.PI * 2);
+    ctx.fill();
+    const t = now * 0.0005;
+    const colors = ['#ff9b50', '#72d9a0', '#73c8ff', '#f3db54'];
+    const rOrb = Math.min(w, h) * 0.18;
+    for (let i = 0; i < 8; i++) {
+      const a = t + i * Math.PI / 4;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * rOrb, Math.sin(a) * rOrb, 12 + Math.sin(t * 4 + i) * 3, 0, Math.PI * 2);
+      ctx.fillStyle = colors[i & 3];
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+/* === js/ui.js === */
+class UI {
+  constructor({ save, game, audio, onStart, onPause, onResume, onQuit, onRestart, onContinue }) {
+    this.save = save;
+    this.game = game;
+    this.audio = audio;
+    this.onStart = onStart;
+    this.onPause = onPause;
+    this.onResume = onResume;
+    this.onQuit = onQuit;
+    this.onRestart = onRestart;
+    this.onContinue = onContinue;
+    this.selectedMode = 'classic';
+    this.toastTimer = 0;
+    this.noticeTimer = 0;
+    this.streakTimer = 0;
+    this._scoreRows = [];
+    this._scoreEntries = [];
+    this._powerBadges = new Map();
+    this._lastLeaderDraw = 0;
+    this._lastHud = { score: '', length: '', rank: '', time: '', coins: '', gems: '' };
+    this._minimapBg = null;
+    this.bind();
+    this.refreshProfile();
+  }
+
+  bind() {
+    document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => { this.audio.click(); this.showPanel(btn.dataset.view); }));
+    $('play-button').addEventListener('click', () => { this.audio.unlock(); this.audio.click(); this.onStart(this.selectedMode); });
+    $('panel-close').addEventListener('click', () => this.closePanel());
+    $('pause-button').addEventListener('click', () => this.pause());
+    $('resume-button').addEventListener('click', () => { this.audio.click(); this.onResume(); $('pause-screen').classList.add('hidden'); });
+    $('quit-button').addEventListener('click', () => { this.audio.click(); $('pause-screen').classList.add('hidden'); this.onQuit(); });
+    $('restart-button').addEventListener('click', () => { this.audio.click(); $('gameover-screen').classList.add('hidden'); this.onRestart(); });
+    $('continue-ad-button').addEventListener('click', () => this.continueWithRewardedAd());
+    $('gameover-menu').addEventListener('click', () => { $('gameover-screen').classList.add('hidden'); this.onQuit(); });
+    $('menu-sound').addEventListener('click', () => {
+      this.save.settings.sound = !this.save.settings.sound;
+      this.audio.setEnabled(this.save.settings.sound);
+      $('menu-sound').textContent = this.save.settings.sound ? '🔊' : '🔇';
+      saveData(this.save);
+    });
+  }
+
+  refreshProfile() {
+    $('menu-username').textContent = this.save.username || 'Player';
+    $('menu-coins').textContent = formatNumber(this.save.coins);
+    $('menu-level').textContent = `LEVEL ${1 + Math.floor(this.save.xp / 500)}`;
+    $('menu-sound').textContent = this.save.settings.sound ? '🔊' : '🔇';
+  }
+
+  openPanel(title, html) {
+    $('panel-title').textContent = title;
+    $('panel-content').innerHTML = html;
+    $('panel-screen').classList.remove('hidden');
+    if (html) this.wirePanel();
+  }
+
+  closePanel() { $('panel-screen').classList.add('hidden'); }
+
+  showPanel(view) {
+    if (view === 'modes') this.renderModes();
+    if (view === 'wardrobe') this.renderWardrobe();
+    if (view === 'shop') this.renderShop();
+    if (view === 'workshop') this.renderWorkshop();
+    if (view === 'missions') this.renderMissions();
+    if (view === 'daily') this.renderDaily();
+    if (view === 'achievements') this.renderAchievements();
+    if (view === 'leaderboard') this.renderLeaderboard();
+    if (view === 'profile') this.renderProfile();
+    if (view === 'settings') this.renderSettings();
+  }
+
+  renderModes() {
+    const cards = MODES.map(m => `<button class="mode-card ${this.selectedMode === m.id ? 'selected' : ''}" data-mode="${m.id}"><div class="mode-icon">${m.icon}</div><h3>${m.name}</h3><p>${m.desc}</p><div class="select-hint">${this.selectedMode === m.id ? '✓ SELECTED' : 'TAP TO SELECT'}</div></button>`).join('');
+    this.openPanel('GAME MODES', `<div class="mode-grid">${cards}</div><div class="panel-action"><button class="play-button" id="mode-start">▶ START ${MODES.find(m => m.id === this.selectedMode).name.toUpperCase()}</button></div>`);
+    $('mode-start').addEventListener('click', () => { this.audio.click(); this.closePanel(); this.onStart(this.selectedMode); });
+  }
+
+  createSkinCard(s, action, label, selected = false) {
+    const card = document.createElement('div');
+    card.className = `skin-card${selected ? ' selected' : ''}`;
+    if (action === 'BUY') card.dataset.buySkin = String(s.id);
+    else card.dataset.skin = String(s.id);
+
+    const preview = document.createElement('div');
+    preview.className = 'skin-preview';
+    // Colour values are applied ONLY as visual CSS/canvas styles, never printed as visible text.
+    preview.style.background=`linear-gradient(135deg, ${s.a}22, ${s.b}33)`;
+    preview.setAttribute('role', 'img');
+    preview.setAttribute('aria-label', `${safeDisplayName(s.name, 'Worm Skin')} preview`);
+    preview.append(renderSkinPreviewCanvas(s, 104, 40));
+
+    const name = document.createElement('b');
+    name.textContent = safeDisplayName(s.name, 'Worm Skin');
+
+    const patternTag = document.createElement('span');
+    patternTag.className = 'skin-tag';
+    patternTag.textContent = safeDisplayName(s.pattern, 'classic').toUpperCase();
+
+    const detail = document.createElement('small');
+    detail.textContent = safeDisplayName(label, '');
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = action;
+
+    card.append(preview, name, patternTag, detail, button);
+    return card;
+  }
+
+  createThemeCard(t, mode = 'shop') {
+    const owned = this.save.unlockedThemes.includes(t.id);
+    const themeTitle = `${t.icon ? `${t.icon} ` : ''}${safeDisplayName(t.name, 'Arena Theme')}`;
+    const themeDesc = safeDisplayName(t.desc, 'New arena atmosphere and grid palette.');
+
+    if (mode === 'workshop') {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `mode-card${this.save.selectedTheme === t.id ? ' selected' : ''}`;
+      button.dataset.theme = t.id;
+      const swatch = document.createElement('div');
+      swatch.className = 'theme-preview';
+      swatch.style.backgroundColor=t.bg;
+      swatch.style.borderColor=t.grid;
+      swatch.style.backgroundImage=`linear-gradient(to right, ${t.grid}66 1px, transparent 1px), linear-gradient(to bottom, ${t.grid}66 1px, transparent 1px)`;
+      swatch.style.backgroundSize='14px 14px';
+      const name = document.createElement('h3');
+      name.textContent = themeTitle;
+      const status = document.createElement('p');
+      status.textContent = this.save.selectedTheme === t.id ? '✓ Active Arena' : (owned ? 'Tap to Equip' : 'Unlock in Shop');
+      button.append(swatch, name, status);
+      return button;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'info-card';
+    const swatch = document.createElement('div');
+    swatch.className = 'theme-preview shop-theme-preview';
+    swatch.style.backgroundColor=t.bg;
+    swatch.style.borderColor=t.grid;
+    swatch.style.backgroundImage=`linear-gradient(to right, ${t.grid}66 1px, transparent 1px), linear-gradient(to bottom, ${t.grid}66 1px, transparent 1px)`;
+    swatch.style.backgroundSize='16px 16px';
+    const name = document.createElement('h3');
+    name.textContent = themeTitle;
+    const description = document.createElement('p');
+    description.textContent = themeDesc;
+    const progress = document.createElement('div');
+    progress.className = 'progress';
+    const fill = document.createElement('span');
+    fill.style.width = owned ? '100%' : '0%';
+    progress.append(fill);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'small-action';
+    button.dataset.buyTheme = t.id;
+    button.textContent = owned ? '✓ OWNED' : `${formatNumber(t.price)} 🪙`;
+    button.disabled = owned;
+    card.append(swatch, name, description, progress, button);
+    return card;
+  }
+
+  renderWardrobe() {
+    this.openPanel('WORM WARDROBE', '');
+    const content = $('panel-content');
+    const label = document.createElement('div'); label.className = 'section-label';
+    label.textContent = `${this.save.unlockedSkins.length} / ${SKINS.length} SKINS UNLOCKED · ${formatNumber(this.save.coins)} 🪙`;
+    const grid = document.createElement('div'); grid.className = 'skin-grid';
+    SKINS.forEach(s => {
+      const owned = this.save.unlockedSkins.includes(s.id), selected = this.save.selectedSkin === s.id;
+      grid.append(this.createSkinCard(s, selected ? 'EQUIPPED' : owned ? 'EQUIP' : 'UNLOCK', owned ? (selected ? 'ACTIVE' : 'UNLOCKED') : `${formatNumber(s.price)} COINS`, selected));
+    });
+    content.replaceChildren(label, grid);
+    this.wirePanel();
+  }
+
+  renderShop() {
+    this.openPanel('GAMERKIE SHOP', '');
+    const content = $('panel-content');
+    const balance = document.createElement('div'); balance.className = 'section-label'; balance.textContent = `YOUR BALANCE: ${formatNumber(this.save.coins)} 🪙`;
+    const featuredLabel = document.createElement('div'); featuredLabel.className = 'section-label'; featuredLabel.textContent = 'FEATURED WORM SKINS';
+    const skinsGrid = document.createElement('div'); skinsGrid.className = 'skin-grid';
+    const availableSkins = SKINS.filter(s => !this.save.unlockedSkins.includes(s.id)).slice(0, 12);
+    if (availableSkins.length) {
+      availableSkins.forEach(s => skinsGrid.append(this.createSkinCard(s, 'BUY', `${formatNumber(s.price)} COINS`)));
+    } else {
+      const empty = document.createElement('div'); empty.className = 'info-card'; empty.textContent = 'You own every featured skin. Nice collecting!';
+      skinsGrid.append(empty);
+    }
+    const themeLabel = document.createElement('div'); themeLabel.className = 'section-label'; themeLabel.textContent = 'ARENA THEMES'; themeLabel.style.marginTop = '20px';
+    const themesGrid = document.createElement('div'); themesGrid.className = 'two-col';
+    THEMES.forEach(t => themesGrid.append(this.createThemeCard(t, 'shop')));
+    content.replaceChildren(balance, featuredLabel, skinsGrid, themeLabel, themesGrid);
+    this.wirePanel();
+  }
+
+  renderWorkshop() {
+    this.openPanel('WORKSHOP', '');
+    const content = $('panel-content');
+    const themeLabel = document.createElement('div'); themeLabel.className = 'section-label'; themeLabel.textContent = 'ARENA THEME';
+    const themesGrid = document.createElement('div'); themesGrid.className = 'mode-grid'; THEMES.forEach(t => themesGrid.append(this.createThemeCard(t, 'workshop')));
+    const foodLabel = document.createElement('div'); foodLabel.className = 'section-label'; foodLabel.textContent = 'FOOD STYLE'; foodLabel.style.marginTop = '18px';
+    const stylesGrid = document.createElement('div'); stylesGrid.className = 'two-col';
+    ['classic', 'sparkle', 'fruit party'].forEach(style => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = `mode-card${this.save.workshop.foodStyle === style ? ' selected' : ''}`; button.dataset.foodStyle = style;
+      const name = document.createElement('h3'); name.textContent = style.toUpperCase();
+      const description = document.createElement('p'); description.textContent = 'Choose your food collection look.';
+      button.append(name, description); stylesGrid.append(button);
+    });
+    const particleRow = document.createElement('div'); particleRow.className = 'settings-row';
+    const particleName = document.createElement('span'); particleName.textContent = 'Particle effects';
+    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = `toggle${this.save.workshop.particles ? ' on' : ''}`; toggle.dataset.toggleWorkshop = 'particles';
+    particleRow.append(particleName, toggle);
+    const emojiRow = document.createElement('div'); emojiRow.className = 'settings-row';
+    const emojiLabel = document.createElement('span'); emojiLabel.textContent = 'Worm emoji';
+    const emojiSelect = document.createElement('select'); emojiSelect.id = 'workshop-emoji';
+    ['😎', '😈', '🤩', '🥷', '👑', '🤠'].forEach(value => { const option = document.createElement('option'); option.textContent = value; emojiSelect.append(option); });
+    emojiRow.append(emojiLabel, emojiSelect);
+    content.replaceChildren(themeLabel, themesGrid, foodLabel, stylesGrid, particleRow, emojiRow);
+    this.wirePanel();
+    emojiSelect.value = this.save.workshop.emoji || '😎';
+    emojiSelect.addEventListener('change', e => { this.save.workshop.emoji = e.target.value; saveData(this.save); });
+  }
+
+  renderMissions() {
+    const cards = MISSIONS.map(m => {
+      const progress = Math.min(m.target, Number(this.save.missions?.[m.id] || 0));
+      const done = progress >= m.target;
+      return `<div class="info-card"><h3>${m.name} ${done ? '✅' : ''}</h3><p>${m.desc}</p><div class="progress"><span style="width:${progress / m.target * 100}%"></span></div><div style="display:flex;justify-content:space-between;font-size:10px;color:#6b8879;font-weight:900"><span>${formatNumber(progress)} / ${formatNumber(m.target)}</span><span>REWARD ${m.reward} 🪙</span></div></div>`;
+    }).join('');
+    this.openPanel('MISSIONS & QUESTS', `<div class="section-label">MATCH CHALLENGES · COMPLETE OBJECTIVES TO EARN COINS</div><div class="two-col">${cards}</div>`);
+  }
+
+  renderDaily() {
+    const claimed = this.save.lastDailyClaim === localDayKey();
+    const days = Array.from({ length: 14 }, (_, i) => `<div class="reward-card" style="text-align:center"><div style="font-size:22px">${i + 1 === this.save.dailyStreak ? '🎁' : i % 3 === 0 ? '💎' : i % 3 === 1 ? '🪙' : '⭐'}</div><b style="font-size:12px">DAY ${i + 1}</b><small style="display:block;color:#718b7b;font-size:9px">${60 + (i + 1) * 20} COINS</small></div>`).join('');
+    this.openPanel('DAILY REWARDS', `<div class="section-label">14-DAY REWARD STREAK · COME BACK EVERY DAY</div><div class="two-col">${days}</div><div class="panel-action"><button id="claim-daily" class="play-button" ${claimed ? 'disabled' : ''}>${claimed ? '✓ TODAY CLAIMED' : "🎁 CLAIM TODAY'S REWARD"}</button></div>`);
+  }
+
+  renderAchievements() {
+    const cards = ACHIEVEMENTS.map(a => {
+      const value = Number(this.save[a.key] || 0);
+      const done = this.save.achievements.includes(a.id) || value >= a.goal;
+      return `<div class="info-card"><h3>${a.icon} ${a.name} ${done ? '✅' : ''}</h3><p>${a.desc}</p><div class="progress"><span style="width:${Math.min(100, value / a.goal * 100)}%"></span></div><div style="font-size:10px;color:#6b8879;font-weight:900">${formatNumber(Math.min(a.goal, value))} / ${formatNumber(a.goal)} · ${a.reward} 🪙</div></div>`;
+    }).join('');
+    this.openPanel('ACHIEVEMENTS', `<div class="two-col">${cards}</div>`);
+  }
+
+  renderLeaderboard() {
+    const rivals = (this.game.bots || []).filter(b => b.alive).map(b => ({ name: b.name, score: Math.round(b.score), mass: b.mass, player: false }));
+    if (this.game.player) rivals.push({ name: this.save.username, score: Math.round(this.game.player.score), mass: this.game.player.mass, player: true });
+    rivals.sort((a, b) => b.score - a.score || b.mass - a.mass);
+    this.openPanel('ARENA LEADERBOARD', `<div class="info-card">${rivals.slice(0, 20).map((r, i) => `<div class="leader-row ${r.player ? 'me' : ''}" style="padding:7px 3px;border-bottom:1px solid #eef4ef"><span>${i + 1}. ${r.player ? '⭐ ' : ''}${this.esc(r.name)}</span><b>${formatNumber(r.score)}</b></div>`).join('') || 'Play a match to populate the arena leaderboard.'}</div>`);
+  }
+
+  renderProfile() {
+    this.openPanel('PLAYER PROFILE', `<div class="profile-strip"><div class="avatar">${this.save.workshop.emoji || '🐛'}</div><div class="profile-name"><b>${this.esc(this.save.username)}</b><small>LEVEL ${1 + Math.floor(this.save.xp / 500)} · ${formatNumber(this.save.xp)} XP</small></div></div><div class="two-col">${[['GAMES PLAYED', this.save.gamesPlayed], ['BEST SCORE', formatNumber(this.save.bestScore)], ['TOTAL FOOD', formatNumber(this.save.totalFood)], ['RIVALS DEFEATED', this.save.totalKills], ['LONGEST WORM', this.save.longestWorm], ['BEST SURVIVAL', `${Math.floor(this.save.bestTime / 60)}m ${Math.floor(this.save.bestTime % 60)}s`], ['TOTAL COINS', formatNumber(this.save.coins)], ['TOTAL SCORE', formatNumber(this.save.totalScore)]].map(([k, v]) => `<div class="info-card"><p>${k}</p><h3>${v}</h3></div>`).join('')}</div>`);
+  }
+
+  renderSettings(draftName = null, draftQuality = null) {
+    const usernameVal = draftName !== null ? draftName : this.save.username;
+    const qualityVal = draftQuality !== null ? draftQuality : (this.save.settings.quality || 'auto');
+    this.openPanel('SETTINGS', `<div class="settings-row"><span>Player username</span><input id="username-input" type="text" maxlength="16" value="${this.esc(usernameVal)}"></div><div class="settings-row"><span>Sound effects</span><button class="toggle ${this.save.settings.sound ? 'on' : ''}" data-setting="sound"></button></div><div class="settings-row"><span>Background music</span><button class="toggle ${this.save.settings.music ? 'on' : ''}" data-setting="music"></button></div><div class="settings-row"><span>Controls</span><b style="font-size:11px;color:#168b5e">LEFT: STEER · RIGHT / CLICK: BOOST</b></div><div class="settings-row"><span>Graphics quality</span><select id="quality-select"><option value="auto">Auto (Ultra Smooth)</option><option value="high">High</option><option value="low">Low (Max FPS)</option></select></div><div class="panel-action"><button id="save-settings" class="play-button">SAVE SETTINGS</button></div><p style="font-size:10px;color:#7a9485">Progress is saved on this browser and device.</p>`);
+    $('quality-select').value = qualityVal;
+  }
+
+  wirePanel() {
+    $('panel-content').querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { this.selectedMode = b.dataset.mode; this.renderModes(); }));
+    $('panel-content').querySelectorAll('[data-skin]').forEach(b => b.addEventListener('click', () => {
+      const id = Number(b.dataset.skin), s = SKINS[id];
+      const result = purchaseSkin(this.save, s);
+      if (result === 'insufficient') { this.toast('Not enough coins yet!'); return; }
+      this.audio.click();
+      this.game.player && (this.game.player.skin = s);
+      saveData(this.save); this.refreshProfile(); this.renderWardrobe();
+    }));
+    $('panel-content').querySelectorAll('[data-buy-skin]').forEach(b => b.addEventListener('click', () => {
+      const id = Number(b.dataset.buySkin), s = SKINS[id];
+      const result = purchaseSkin(this.save, s);
+      if (result === 'insufficient') { this.toast('Not enough coins yet!'); return; }
+      this.audio.power();
+      this.game.player && (this.game.player.skin = s);
+      saveData(this.save); this.refreshProfile(); this.renderShop();
+    }));
+    $('panel-content').querySelectorAll('[data-buy-theme]').forEach(b => b.addEventListener('click', () => {
+      const t = THEMES.find(x => x.id === b.dataset.buyTheme);
+      if (!t) return;
+      const result = purchaseTheme(this.save, t);
+      if (result === 'insufficient') { this.toast('Not enough coins yet!'); return; }
+      this.audio.power();
+      this.game.setTheme?.(t.id);
+      saveData(this.save); this.refreshProfile(); this.renderShop();
+    }));
+    $('panel-content').querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.theme;
+      if (!this.save.unlockedThemes.includes(id)) { this.toast('Unlock this theme in the shop first.'); return; }
+      this.audio.click();
+      this.save.selectedTheme = id;
+      this.game.setTheme?.(id);
+      saveData(this.save); this.renderWorkshop();
+    }));
+    $('panel-content').querySelectorAll('[data-food-style]').forEach(b => b.addEventListener('click', () => {
+      this.audio.click();
+      this.save.workshop.foodStyle = b.dataset.foodStyle; saveData(this.save); this.renderWorkshop();
+    }));
+    $('panel-content').querySelectorAll('[data-toggle-workshop]').forEach(b => b.addEventListener('click', () => {
+      this.audio.click();
+      const key = b.dataset.toggleWorkshop;
+      this.save.workshop[key] = !this.save.workshop[key];
+      saveData(this.save); this.renderWorkshop();
+    }));
+    $('panel-content').querySelectorAll('[data-setting]').forEach(b => b.addEventListener('click', () => {
+      const draftName = $('username-input')?.value ?? null;
+      const draftQuality = $('quality-select')?.value ?? null;
+      const key = b.dataset.setting;
+      this.save.settings[key] = !this.save.settings[key];
+      if (key === 'sound') this.audio.setEnabled(this.save.settings.sound);
+      if (key === 'music') this.audio.setMusic(this.save.settings.music);
+      saveData(this.save); this.refreshProfile(); this.renderSettings(draftName, draftQuality);
+    }));
+    const claim = $('claim-daily');
+    if (claim) claim.addEventListener('click', () => {
+      const result = claimDaily(this.save);
+      if (result.ok) {
+        this.refreshProfile(); this.renderDaily();
+        this.toast(`DAY ${result.reward.day}: +${result.reward.coins} COINS +${result.reward.xp} XP`);
+        this.audio.power();
+      } else this.toast('Come back tomorrow for your next reward.');
+    });
+    const saveSettings = $('save-settings');
+    if (saveSettings) saveSettings.addEventListener('click', () => {
+      const name = $('username-input').value.trim().slice(0, 16);
+      this.save.username = name || 'Player';
+      this.save.settings.quality = $('quality-select').value;
+      saveData(this.save);
+      if (this.game.player) {
+        this.game.player.name = this.save.username;
+        this.game.player._labelKey = '';
+      }
+      this.game.resize?.();
+      this.refreshProfile(); this.renderSettings();
+      this.toast('Settings saved!');
+    });
+  }
+
+  updateHUD(stats) {
+    const scoreStr = formatNumber(stats.score);
+    const lenStr = formatNumber(stats.length);
+    const rankStr = String(stats.rank);
+    const timeStr = stats.mode === 'time'
+      ? `${Math.floor(stats.timeLeft / 60)}:${String(Math.floor(stats.timeLeft % 60)).padStart(2, '0')}`
+      : `${Math.floor(stats.time / 60)}:${String(Math.floor(stats.time % 60)).padStart(2, '0')}`;
+    const coinsStr = formatNumber(stats.coins || 0);
+    const gemsStr = formatNumber(stats.gems || 0);
+
+    if (this._lastHud.score !== scoreStr) { $('hud-score').textContent = scoreStr; this._lastHud.score = scoreStr; }
+    if (this._lastHud.length !== lenStr) { $('hud-length').textContent = lenStr; this._lastHud.length = lenStr; }
+    if (this._lastHud.rank !== rankStr) { $('hud-rank').textContent = rankStr; this._lastHud.rank = rankStr; }
+    if (this._lastHud.time !== timeStr) { $('hud-time').textContent = timeStr; this._lastHud.time = timeStr; }
+    if (this._lastHud.coins !== coinsStr) { $('hud-coins').textContent = coinsStr; this._lastHud.coins = coinsStr; }
+    if (this._lastHud.gems !== gemsStr) { $('hud-gems').textContent = gemsStr; this._lastHud.gems = gemsStr; }
+
+    this.drawMinimap();
+    this.drawLiveScores();
+    this.drawPowerupTimers(stats.powerups || {});
+  }
+
+  drawLiveScores() {
+    const list = $('live-score-list');
+    if (!list || !this.game.player) return;
+    const now = performance.now();
+    if (now - this._lastLeaderDraw < 220 && this._scoreRows.length > 0) return;
+    this._lastLeaderDraw = now;
+
+    const entries = this._scoreEntries;
+    entries.length = 0;
+    const bots = this.game.bots;
+    for (let i = 0; i < bots.length; i++) {
+      const b = bots[i];
+      if (!b.alive) continue;
+      entries.push({ name: b.name, score: Math.round(b.score), mass: b.mass, player: false, skin: b.skin });
+    }
+    entries.push({
+      name: this.save.username || 'Player', score: Math.round(this.game.player.score), mass: this.game.player.mass, player: true, skin: this.game.player.skin
+    });
+    // Sort consistently by live score descending so Rank #1 ALWAYS has the highest score!
+    entries.sort((a, b) => b.score - a.score || b.mass - a.mass);
+    $('live-player-count').textContent = String(entries.length);
+
+    while (this._scoreRows.length < entries.length) {
+      const row = document.createElement('div');
+      row.className = 'live-score-row';
+      const rank = document.createElement('span'); rank.className = 'live-rank';
+      const dot = document.createElement('i'); dot.className = 'live-dot';
+      const name = document.createElement('span'); name.className = 'live-name';
+      const score = document.createElement('b'); score.className = 'live-score';
+      row.append(rank, dot, name, score);
+      list.append(row);
+      this._scoreRows.push({ row, rank, dot, name, score });
+    }
+
+    for (let i = 0; i < this._scoreRows.length; i++) {
+      const slot = this._scoreRows[i];
+      if (i >= entries.length) {
+        if (slot.row.style.display !== 'none') slot.row.style.display = 'none';
+        continue;
+      }
+      const entry = entries[i];
+      if (slot.row.style.display !== '') slot.row.style.display = '';
+      const cls = entry.player ? 'live-score-row me' : 'live-score-row';
+      if (slot.row.className !== cls) slot.row.className = cls;
+      slot.rank.textContent = String(i + 1);
+      slot.dot.style.backgroundColor = entry.skin?.a || '#ffe16e';
+      slot.name.textContent = entry.player ? `★ ${entry.name}` : (i === 0 ? `👑 ${entry.name}` : entry.name);
+      slot.score.textContent = formatNumber(entry.score);
+    }
+  }
+
+  drawPowerupTimers(powerups) {
+    const powerHud = $('powerup-hud');
+    if (!powerHud) return;
+    const activeIds = new Set();
+
+    for (const [id, expiry] of Object.entries(powerups)) {
+      const seconds = getPowerupTimeLeft(expiry, this.game.elapsed);
+      if (seconds <= 0) continue;
+      const power = POWERUPS.find(candidate => candidate.id === id);
+      if (!power) continue;
+      activeIds.add(id);
+
+      let slot = this._powerBadges.get(id);
+      if (!slot) {
+        const badge = document.createElement('div'); badge.className = 'power-badge';
+        const icon = document.createElement('span'); icon.className = 'power-icon'; icon.textContent = displayText(power.icon);
+        const name = document.createElement('b'); name.className = 'power-name'; name.textContent = displayText(power.name);
+        const timer = document.createElement('strong'); timer.className = 'power-time';
+        const track = document.createElement('span'); track.className = 'power-timer-track';
+        const fill = document.createElement('i');
+        track.append(fill); badge.append(icon, name, timer, track);
+        powerHud.append(badge);
+        slot = { badge, timer, fill, power };
+        this._powerBadges.set(id, slot);
+      }
+
+      slot.badge.setAttribute('aria-label', `${displayText(power.name)}, ${seconds} seconds remaining`);
+      slot.timer.textContent = `${seconds}s`;
+      slot.fill.style.width = `${Math.max(0, Math.min(100, (seconds / (power.duration / 1000)) * 100))}%`;
+    }
+
+    for (const [id, slot] of this._powerBadges.entries()) {
+      if (!activeIds.has(id)) {
+        slot.badge.remove();
+        this._powerBadges.delete(id);
+      }
+    }
+  }
+
+  getMinimapBackdrop(w, h) {
+    if (this._minimapBg && this._minimapBg.width === w && this._minimapBg.height === h) return this._minimapBg;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    g.fillStyle = 'rgba(122,190,92,0.96)';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,0.22)';
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let x = 0; x <= w; x += 32) { g.moveTo(x, 0); g.lineTo(x, h); }
+    for (let y = 0; y <= h; y += 28) { g.moveTo(0, y); g.lineTo(w, y); }
+    g.stroke();
+    g.strokeStyle = 'rgba(255,240,120,0.95)';
+    g.lineWidth = 2;
+    g.strokeRect(1, 1, w - 2, h - 2);
+    this._minimapBg = c;
+    return c;
+  }
+
+  drawMinimap() {
+    const canvas = $('mini-map');
+    if (!canvas || !this.game.player) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const worldW = this.game.world?.width || WORLD.width;
+    const worldH = this.game.world?.height || WORLD.height;
+
+    ctx.drawImage(this.getMinimapBackdrop(w, h), 0, 0);
+
+    if (this.game.mode === 'battle') {
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, h * 0.5, (this.game.arenaRadius / worldW) * w, (this.game.arenaRadius / worldH) * h, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,68,68,0.92)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    const bots = this.game.bots;
+    for (let i = 0; i < bots.length; i++) {
+      const bot = bots[i];
+      if (!bot.alive) continue;
+      const r = bot.isLeader ? 3.8 : Math.max(1.8, Math.min(3.8, bot.r * 0.12));
+      ctx.beginPath();
+      ctx.arc((bot.x / worldW) * w, (bot.y / worldH) * h, r, 0, Math.PI * 2);
+      ctx.fillStyle = bot.isLeader ? '#ffd83d' : bot.skin.a;
+      ctx.fill();
+    }
+
+    if (this.game.megaCrown && this.game.megaCrown.active) {
+      const mx = (this.game.megaCrown.x / worldW) * w;
+      const my = (this.game.megaCrown.y / worldH) * h;
+      ctx.beginPath();
+      ctx.arc(mx, my, 4.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffe14c';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#7a4500';
+      ctx.stroke();
+    }
+
+    const px = (this.game.player.x / worldW) * w;
+    const py = (this.game.player.y / worldH) * h;
+    ctx.beginPath();
+    ctx.arc(px, py, 4.3, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#087b51';
+    ctx.stroke();
+  }
+
+  showGameOver(summary) {
+    const reason = summary.reason === 'victory' ? 'ARENA CHAMPION!' : summary.reason === 'time' ? 'TIME UP!' : summary.reason === 'wall' ? 'ARENA BOUNDARY!' : 'WORM DOWN!';
+    $('gameover-title').textContent = reason;
+    $('gameover-subtitle').textContent = summary.reason === 'victory' ? 'You outlasted every rival worm!' : 'That was a wild run. Ready for another?';
+    $('gameover-stats').innerHTML = [
+      ['FINAL SCORE', formatNumber(summary.score)],
+      ['WORM LENGTH', formatNumber(summary.length)],
+      ['SURVIVAL TIME', `${Math.floor(summary.time / 60)}m ${Math.floor(summary.time % 60)}s`],
+      ['RIVALS DEFEATED', summary.kills],
+      ['FOOD COLLECTED', summary.food],
+      ['COINS EARNED', `+${summary.coins}`]
+    ].map(([k, v]) => `<div class="result-cell"><small>${k}</small><b>${v}</b></div>`).join('');
+    $('continue-ad-button').classList.toggle('hidden', !['collision', 'wall', 'arena'].includes(summary.reason));
+    $('gameover-screen').classList.remove('hidden');
+    this.refreshProfile();
+  }
+
+  async continueWithRewardedAd() {
+    const button = $('continue-ad-button');
+    const showRewardedAd = window.gamerkieShowRewardedAd;
+    if (typeof showRewardedAd !== 'function') {
+      this.toast('Rewarded ad service is not connected yet.');
+      return;
+    }
+    const original = button.textContent;
+    button.disabled = true;
+    button.textContent = 'WAITING FOR REWARDED AD…';
+    try {
+      const result = await showRewardedAd({ placement: 'worm-revive', reward: 'continue' });
+      if (rewardedAdCompleted(result) && this.onContinue?.()) {
+        $('gameover-screen').classList.add('hidden');
+      } else {
+        this.toast('Watch the full ad to earn a continue.');
+      }
+    } catch (error) {
+      this.toast('Ad could not be completed. Try again.');
+    } finally {
+      button.disabled = false;
+      button.textContent = original;
+    }
+  }
+
+  pause() { this.audio.click(); this.onPause(); $('pause-screen').classList.remove('hidden'); }
+
+  toast(message) {
+    const el = $('mobile-toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  notice(message) {
+    const el = $('notice');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => el.classList.remove('show'), 1200);
+  }
+
+  showStreak(message) {
+    const el = $('streak-banner');
+    if (!el) { this.notice(message); return; }
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(this.streakTimer);
+    this.streakTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  applyProgress(summary) {
+    for (const m of MISSIONS) {
+      const v = summary[m.key] || 0;
+      this.save.missions[m.id] = Math.max(Number(this.save.missions[m.id] || 0), Math.min(m.target, v));
+      if (this.save.missions[m.id] >= m.target && !this.save.missionPaid?.includes(m.id)) {
+        this.save.coins += m.reward;
+        this.save.missionPaid = [...(this.save.missionPaid || []), m.id];
+      }
+    }
+    for (const a of ACHIEVEMENTS) {
+      if (!this.save.achievements.includes(a.id) && Number(this.save[a.key] || 0) >= a.goal) {
+        this.save.achievements.push(a.id);
+        this.save.coins += a.reward;
+        this.toast(`${a.name} achievement unlocked! +${a.reward} coins`);
+      }
+    }
+    saveData(this.save);
+    this.refreshProfile();
+  }
+
+  esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+}
+
+/* === js/main.js === */
+const save = loadSave();
+const audio = new AudioManager();
+audio.setEnabled(save.settings.sound);
+audio.setMusic(save.settings.music);
+let ui;
+let controls;
+
+const game = new Game($('game-canvas'), {
+  onUpdate: stats => ui?.updateHUD(stats),
+  onNotice: message => { ui?.notice(message); },
+  onStreak: message => { ui?.showStreak(message); },
+  onSound: (type, arg) => {
+    if (type === 'collect') audio.collect();
+    else if (type === 'power') audio.power();
+    else if (type === 'kill') audio.kill(arg || 1);
+    else if (type === 'shield') audio.shield();
+    else if (type === 'crown') audio.crown();
+  },
+  onGameOver: summary => {
+    controls?.reset();
+    if (summary.reason === 'victory') audio.crown();
+    else audio.death();
+    ui.showGameOver(summary);
+  }
+});
+
+ui = new UI({
+  save, game, audio,
+  onStart: mode => startGame(mode),
+  onPause: () => { controls?.reset(); game.pause(); },
+  onResume: () => game.resume(),
+  onQuit: () => { finalizeCurrentRun(); showMenu(); },
+  onRestart: () => startGame(game.mode),
+  onContinue: () => game.continueAfterReward()
+});
+
+controls = new Controls({ canvas: $('game-canvas'), game, touchStick: $('touch-stick') });
+
+function finalizeCurrentRun() {
+  const summary = game.finalizeRun();
+  if (summary) ui?.applyProgress(summary);
+  if (summary) saveData(save);
+}
+
+async function startGame(mode = 'classic') {
+  finalizeCurrentRun();
+  controls?.reset();
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia('(pointer: coarse)').matches;
+  if (mobile && !document.fullscreenElement) {
+    try { await $('app').requestFullscreen?.(); } catch {}
+    try { await screen.orientation?.lock?.('landscape'); } catch {}
+  }
+  $('menu-screen').classList.remove('active');
+  $('panel-screen').classList.add('hidden');
+  $('pause-screen').classList.add('hidden');
+  $('gameover-screen').classList.add('hidden');
+  $('game-hud').classList.remove('hidden');
+  syncViewport();
+  game.start(mode, save);
+  updateOrientationPrompt();
+}
+
+function showMenu() {
+  finalizeCurrentRun();
+  controls?.reset();
+  game.state = 'menu';
+  game.player = null;
+  game.bots = [];
+  game.boost = false;
+  $('game-hud').classList.add('hidden');
+  $('pause-screen').classList.add('hidden');
+  $('gameover-screen').classList.add('hidden');
+  $('panel-screen').classList.add('hidden');
+  $('menu-screen').classList.add('active');
+  ui.refreshProfile();
+  saveData(save);
+}
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (game.state === 'playing') ui.pause();
+    else if (game.state === 'paused') { $('pause-screen').classList.add('hidden'); game.resume(); }
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && game.state === 'playing') {
+    controls?.reset();
+    ui.pause();
+  }
+});
+window.addEventListener('beforeunload', () => { finalizeCurrentRun(); saveData(save); });
+
+function syncViewport() {
+  const viewport = window.visualViewport;
+  const fullscreen = Boolean(document.fullscreenElement);
+  const width = Math.round(fullscreen ? window.innerWidth : (viewport?.width || window.innerWidth));
+  const height = Math.round(fullscreen ? window.innerHeight : (viewport?.height || window.innerHeight));
+  document.documentElement.style.setProperty('--app-width', `${width}px`);
+  document.documentElement.style.setProperty('--app-height', `${height}px`);
+  requestAnimationFrame(() => game.resize());
+}
+
+function updateOrientationPrompt() {
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia('(pointer: coarse)').matches;
+  const portrait = window.matchMedia('(orientation: portrait)').matches;
+  $('rotate-overlay').classList.toggle('hidden', !mobile || !portrait || !['playing', 'paused'].includes(game.state));
+}
+
+$('rotate-continue').addEventListener('click', () => { $('rotate-overlay').classList.add('hidden'); });
+syncViewport();
+window.addEventListener('orientationchange', () => setTimeout(() => { syncViewport(); updateOrientationPrompt(); }, 220));
+window.addEventListener('resize', () => { syncViewport(); updateOrientationPrompt(); });
+window.addEventListener('fullscreenchange', () => { syncViewport(); updateOrientationPrompt(); });
+window.visualViewport?.addEventListener('resize', () => { syncViewport(); updateOrientationPrompt(); });
+})();
+  </script>
 </body>
 </html>
+
