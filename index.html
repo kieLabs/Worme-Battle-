@@ -266,6 +266,36 @@ button{cursor:pointer;border:0}
   .gameover-actions .play-button,.gameover-actions .continue-ad-button,.gameover-actions .secondary-button{min-height:44px}
 }
 
+/* Auto-Landscape Virtual Rotation Fallback (Smartphones, Tablets, iPads, Blogger Iframes & Mobile Desktop-View) */
+#app.force-landscape{position:fixed;top:50%;left:50%;right:auto;bottom:auto;width:var(--app-height,100dvh);height:var(--app-width,100vw);max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
+#app.force-landscape .hud-left-column{left:max(8px,env(safe-area-inset-top));top:8px;transform:scale(.9);transform-origin:top left}
+#app.force-landscape .live-leaderboard{right:max(8px,env(safe-area-inset-bottom));top:8px;transform:scale(.9);transform-origin:top right;width:172px}
+#app.force-landscape .live-score-list{height:210px;max-height:calc(var(--app-width,100vw) - 70px)}
+#app.force-landscape .powerup-hud{top:8px;width:min(50%,560px);max-height:32%}
+#app.force-landscape .streak-banner{top:54px}
+#app.force-landscape.compact-landscape .hud-left-column{left:max(5px,env(safe-area-inset-top));top:5px;transform:scale(.68)}
+#app.force-landscape.compact-landscape .live-leaderboard{right:max(5px,env(safe-area-inset-bottom));top:5px;transform:scale(.68);width:162px}
+#app.force-landscape.compact-landscape .live-score-list{height:185px;max-height:calc(var(--app-width,100vw) - 54px)}
+#app.force-landscape.compact-landscape .powerup-hud{top:5px;width:min(52%,520px);gap:3px}
+#app.force-landscape.compact-landscape .power-badge{padding:3px 5px;min-width:64px}
+#app.force-landscape.compact-landscape .streak-banner{top:44px;font-size:11px;padding:6px 13px}
+#app.force-landscape .gameover-card{width:min(780px,calc(100% - 28px));max-height:calc(100% - 18px);padding:14px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(175px,215px);grid-template-areas:"summary actions";align-items:center;column-gap:18px;text-align:center}
+#app.force-landscape .gameover-content{grid-area:summary;min-width:0}
+#app.force-landscape .gameover-actions{grid-area:actions;justify-content:center;gap:10px}
+#app.force-landscape .gameover-content .modal-icon{font-size:26px;line-height:1.1}
+#app.force-landscape .gameover-content h2{font-size:22px;margin:4px 0}
+#app.force-landscape .gameover-content p{font-size:11px;margin:0 0 8px}
+#app.force-landscape .gameover-content .result-grid{margin:8px 0 0;gap:6px}
+#app.force-landscape .gameover-content .result-cell{padding:7px 9px}
+#app.force-landscape .gameover-content .result-cell b{font-size:16px}
+#app.force-landscape .gameover-actions .play-button,#app.force-landscape .gameover-actions .continue-ad-button,#app.force-landscape .gameover-actions .secondary-button{min-height:46px;margin:0;padding:8px 10px;font-size:12px}
+#app.force-landscape.compact-landscape .gameover-content .modal-icon{display:none}
+#app.force-landscape.compact-landscape .gameover-card{padding:10px 14px;grid-template-columns:minmax(0,1fr) minmax(160px,195px)}
+#app.force-landscape.compact-landscape .gameover-actions .play-button,#app.force-landscape.compact-landscape .gameover-actions .continue-ad-button,#app.force-landscape.compact-landscape .gameover-actions .secondary-button{min-height:42px}
+#app.force-landscape.compact-landscape .modal-card{max-height:calc(100% - 18px);overflow-y:auto;padding:15px 18px}
+#app.force-landscape.compact-landscape .modal-icon{font-size:28px}
+#app.force-landscape.compact-landscape .modal-card h2{font-size:20px;margin:4px 0}
+
   </style>
 </head>
 <body>
@@ -1829,6 +1859,35 @@ class Controls {
     this.bind();
   }
 
+  isVirtualLandscape() {
+    return Boolean(this.canvas.closest('#app')?.classList.contains('force-landscape'));
+  }
+
+  // Maps physical screen pointer coordinates into the canvas's local landscape coordinate space.
+  toLocalPoint(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const sx = clientX - rect.left;
+    const sy = clientY - rect.top;
+    if (this.isVirtualLandscape()) {
+      const localW = this.canvas.clientWidth || rect.height || 1;
+      const localH = this.canvas.clientHeight || rect.width || 1;
+      const scaleX = localW / (rect.height || localW);
+      const scaleY = localH / (rect.width || localH);
+      return {
+        x: sy * scaleX,
+        y: (rect.width - sx) * scaleY,
+        width: localW,
+        height: localH
+      };
+    }
+    return {
+      x: sx,
+      y: sy,
+      width: rect.width || this.canvas.clientWidth || 1,
+      height: rect.height || this.canvas.clientHeight || 1
+    };
+  }
+
   reset() {
     this.boostPointers.clear();
     this.mouseBoost = false;
@@ -1846,10 +1905,8 @@ class Controls {
 
   bind() {
     const aimWithMouse = e => {
-      const rect = this.canvas.getBoundingClientRect();
-      const cx = rect.left + rect.width * 0.5;
-      const cy = rect.top + rect.height * 0.5;
-      this.currentAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+      const pt = this.toLocalPoint(e.clientX, e.clientY);
+      this.currentAngle = Math.atan2(pt.y - pt.height * 0.5, pt.x - pt.width * 0.5);
       this.game.setSteering(this.currentAngle);
     };
 
@@ -1858,18 +1915,19 @@ class Controls {
     const blockTouchScroll = e => { if (this.game.state === 'playing') e.preventDefault(); };
     this.canvas.addEventListener('touchstart', blockTouchScroll, { passive: false });
     this.canvas.addEventListener('touchmove', blockTouchScroll, { passive: false });
+
     this.canvas.addEventListener('pointerdown', e => {
       if (e.pointerType === 'touch') {
         if (this.game.state !== 'playing') return;
         e.preventDefault();
         try { this.canvas.setPointerCapture(e.pointerId); } catch {}
-        const rect = this.canvas.getBoundingClientRect();
-        const touchSide = getTouchControlSide(e.clientX, rect.left, rect.width);
+        const pt = this.toLocalPoint(e.clientX, e.clientY);
+        const touchSide = getTouchControlSide(pt.x, 0, pt.width);
         if (touchSide === 'steer') {
           if (this.steerPointer !== null) return;
           this.steerPointer = e.pointerId;
-          this.steerOrigin = { x: e.clientX, y: e.clientY };
-          this.showTouchStick(e.clientX, e.clientY);
+          this.steerOrigin = { x: pt.x, y: pt.y };
+          this.showTouchStick(pt.x, pt.y);
         } else {
           this.boostPointers.add(e.pointerId);
           this.syncBoost();
@@ -1908,7 +1966,6 @@ class Controls {
     window.addEventListener('keydown', e => {
       const key = e.key.toLowerCase();
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '].includes(key)) {
-        // Don't hijack spacebar when typing username in input field
         if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         e.preventDefault();
       }
@@ -1925,19 +1982,19 @@ class Controls {
     window.addEventListener('blur', () => this.reset());
   }
 
-  showTouchStick(clientX, clientY) {
+  showTouchStick(localX, localY) {
     if (!this.touchStick) return;
-    const rect = this.canvas.getBoundingClientRect();
-    this.touchStick.style.left = `${clientX - rect.left}px`;
-    this.touchStick.style.top = `${clientY - rect.top}px`;
+    this.touchStick.style.left = `${localX}px`;
+    this.touchStick.style.top = `${localY}px`;
     this.touchStick.classList.remove('hidden');
     if (this.knob) this.knob.style.transform = 'translate3d(0,0,0)';
   }
 
   moveTouchStick(e) {
     if (!this.steerOrigin) return;
-    let dx = e.clientX - this.steerOrigin.x;
-    let dy = e.clientY - this.steerOrigin.y;
+    const pt = this.toLocalPoint(e.clientX, e.clientY);
+    let dx = pt.x - this.steerOrigin.x;
+    let dy = pt.y - this.steerOrigin.y;
     const max = 43;
     const magnitude = Math.hypot(dx, dy);
     if (magnitude > max) { dx = dx / magnitude * max; dy = dy / magnitude * max; }
@@ -2305,9 +2362,11 @@ class Game {
   }
 
   resize() {
+    // Prefer clientWidth/clientHeight (true untransformed layout box) so virtual 90deg landscape
+    // keeps exact horizontal landscape dimensions instead of swapped bounding-box dimensions.
     const rect = this.canvas.getBoundingClientRect();
-    const cssW = Math.max(1, rect.width || window.innerWidth || 960);
-    const cssH = Math.max(1, rect.height || window.innerHeight || 540);
+    const cssW = Math.max(1, this.canvas.clientWidth || rect.width || window.innerWidth || 960);
+    const cssH = Math.max(1, this.canvas.clientHeight || rect.height || window.innerHeight || 540);
     const { dprMax } = this.getQualityProfile();
     const dpr = Math.min(window.devicePixelRatio || 1, dprMax);
     this.dpr = dpr;
@@ -2510,7 +2569,7 @@ class Game {
     if (rawDt > 0.002 && rawDt < 0.25) {
       this._fpsAvg = this._fpsAvg * 0.92 + (1 / rawDt) * 0.08;
     }
-    if (this.state === 'playing') this.update(dt);
+    if (this.state === 'playing' && this.player) this.update(dt);
     this.render(now);
     this.raf = requestAnimationFrame(this.loop);
   }
@@ -4100,13 +4159,71 @@ ui = new UI({
   save, game, audio,
   onStart: mode => startGame(mode),
   onPause: () => { controls?.reset(); game.pause(); },
-  onResume: () => game.resume(),
+  onResume: () => { enterLandscapeMode(); game.resume(); },
   onQuit: () => { finalizeCurrentRun(); showMenu(); },
   onRestart: () => startGame(game.mode),
-  onContinue: () => game.continueAfterReward()
+  onContinue: () => { enterLandscapeMode(); return game.continueAfterReward(); }
 });
 
 controls = new Controls({ canvas: $('game-canvas'), game, touchStick: $('touch-stick') });
+
+// Detects smartphones, tablets, iPads, AND mobile browsers using "Desktop site" mode.
+function isPortableOrTouchDevice() {
+  return Boolean(
+    (navigator.maxTouchPoints || 0) > 0 ||
+    'ontouchstart' in window ||
+    window.matchMedia?.('(pointer: coarse)')?.matches ||
+    window.matchMedia?.('(any-pointer: coarse)')?.matches ||
+    /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(navigator.userAgent)
+  );
+}
+
+function getViewportSize() {
+  const fs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const vv = window.visualViewport;
+  const width = Math.max(1, Math.round(fs ? window.innerWidth : (vv?.width || window.innerWidth)));
+  const height = Math.max(1, Math.round(fs ? window.innerHeight : (vv?.height || window.innerHeight)));
+  return { width, height };
+}
+
+async function enterLandscapeMode() {
+  const app = $('app');
+  const { width, height } = getViewportSize();
+  const shouldAttemptNative = isPortableOrTouchDevice() || height > width;
+
+  if (shouldAttemptNative) {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl) {
+      const target = app || document.documentElement;
+      const reqFs = target.requestFullscreen || target.webkitRequestFullscreen || document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if (reqFs) {
+        try { await reqFs.call(target); } catch {}
+      }
+    }
+    try {
+      if (screen.orientation?.lock) {
+        await screen.orientation.lock('landscape');
+      } else if (screen.lockOrientation) {
+        screen.lockOrientation('landscape');
+      } else if (screen.webkitLockOrientation) {
+        screen.webkitLockOrientation('landscape');
+      }
+    } catch {}
+  }
+
+  syncViewport();
+}
+
+function exitLandscapeMode() {
+  const app = $('app');
+  app?.classList.remove('force-landscape', 'compact-landscape');
+  try { screen.orientation?.unlock?.(); } catch {}
+  try {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch?.(() => {});
+    else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
+  } catch {}
+  syncViewport();
+}
 
 function finalizeCurrentRun() {
   const summary = game.finalizeRun();
@@ -4117,22 +4234,22 @@ function finalizeCurrentRun() {
 async function startGame(mode = 'classic') {
   finalizeCurrentRun();
   controls?.reset();
-  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia('(pointer: coarse)').matches;
-  const embedded = window.self !== window.top;
-  if (mobile && !document.fullscreenElement) {
-    try { await $('app').requestFullscreen?.(); } catch {}
-    if (!embedded) {
-      try { await screen.orientation?.lock?.('landscape'); } catch {}
-    }
-  }
+
   $('menu-screen').classList.remove('active');
   $('panel-screen').classList.add('hidden');
   $('pause-screen').classList.add('hidden');
   $('gameover-screen').classList.add('hidden');
+  $('rotate-overlay')?.classList.add('hidden');
   $('game-hud').classList.remove('hidden');
-  syncViewport();
+
+  // Start synchronously first so game.player is always initialized before any RAF tick,
+  // then immediately request native fullscreen + landscape lock inside the same click gesture.
   game.start(mode, save);
-  updateOrientationPrompt();
+  syncViewport();
+  await enterLandscapeMode();
+  // Re-sync after browser settles fullscreen/orientation transition
+  setTimeout(syncViewport, 160);
+  setTimeout(syncViewport, 400);
 }
 
 function showMenu() {
@@ -4146,7 +4263,9 @@ function showMenu() {
   $('pause-screen').classList.add('hidden');
   $('gameover-screen').classList.add('hidden');
   $('panel-screen').classList.add('hidden');
+  $('rotate-overlay')?.classList.add('hidden');
   $('menu-screen').classList.add('active');
+  exitLandscapeMode();
   ui.refreshProfile();
   saveData(save);
 }
@@ -4166,32 +4285,39 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('beforeunload', () => { finalizeCurrentRun(); saveData(save); });
 
 function syncViewport() {
-  const viewport = window.visualViewport;
-  const fullscreen = Boolean(document.fullscreenElement);
-  const width = Math.round(fullscreen ? window.innerWidth : (viewport?.width || window.innerWidth));
-  const height = Math.round(fullscreen ? window.innerHeight : (viewport?.height || window.innerHeight));
+  const app = $('app');
+  const { width, height } = getViewportSize();
   document.documentElement.style.setProperty('--app-width', `${width}px`);
   document.documentElement.style.setProperty('--app-height', `${height}px`);
+
+  const inMatch = ['playing', 'paused', 'gameover'].includes(game.state);
+  const isPortrait = height > width + 8;
+  // Auto-apply virtual 90deg landscape whenever a match is active on a portrait screen
+  // (smartphones, tablets, iOS Safari, Blogger iframes, AND mobile browsers in Desktop site mode!).
+  const forceLandscape = inMatch && isPortrait && (isPortableOrTouchDevice() || window.self !== window.top);
+  const shortSide = Math.min(width, height);
+
+  if (app) {
+    app.classList.toggle('force-landscape', forceLandscape);
+    app.classList.toggle('compact-landscape', forceLandscape && shortSide < 520);
+  }
+
+  // Never show the blocking rotate overlay because gameplay is already forced into landscape!
+  $('rotate-overlay')?.classList.add('hidden');
+
+  // Resize canvas immediately AND on next frame so orientation changes stay razor-sharp.
+  game.resize();
   requestAnimationFrame(() => game.resize());
 }
 
-let rotateDismissed = false;
-function updateOrientationPrompt() {
-  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia('(pointer: coarse)').matches;
-  const embedded = window.self !== window.top;
-  const portrait = window.matchMedia('(orientation: portrait)').matches;
-  // Never force a blocking rotate wall inside a Blogger iframe or after user tapped Continue
-  $('rotate-overlay').classList.toggle('hidden', rotateDismissed || embedded || !mobile || !portrait || !['playing', 'paused'].includes(game.state));
-}
-
-$('rotate-continue').addEventListener('click', () => { rotateDismissed = true; $('rotate-overlay').classList.add('hidden'); });
+$('rotate-continue')?.addEventListener('click', () => { $('rotate-overlay')?.classList.add('hidden'); });
 syncViewport();
-window.addEventListener('orientationchange', () => setTimeout(() => { syncViewport(); updateOrientationPrompt(); }, 220));
-window.addEventListener('resize', () => { syncViewport(); updateOrientationPrompt(); });
-window.addEventListener('fullscreenchange', () => { syncViewport(); updateOrientationPrompt(); });
-window.visualViewport?.addEventListener('resize', () => { syncViewport(); updateOrientationPrompt(); });
+window.addEventListener('orientationchange', () => { syncViewport(); setTimeout(syncViewport, 220); });
+window.addEventListener('resize', syncViewport);
+window.addEventListener('fullscreenchange', () => { syncViewport(); setTimeout(syncViewport, 120); });
+window.addEventListener('webkitfullscreenchange', () => { syncViewport(); setTimeout(syncViewport, 120); });
+window.visualViewport?.addEventListener('resize', syncViewport);
 })();
   </script>
 </body>
 </html>
-
