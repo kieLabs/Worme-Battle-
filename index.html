@@ -728,7 +728,7 @@ function foodAttract(food, target, radius, strength = 0.04) {
   const d2 = dx * dx + dy * dy;
   if (d2 >= radius * radius) return Math.sqrt(d2);
   const d = Math.sqrt(d2);
-  if (d > 18) {
+  if (d > 4) {
     food.x += dx * strength;
     food.y += dy * strength;
   }
@@ -2568,13 +2568,13 @@ class Game {
     }
   }
 
-  removeFoodItem(item) {
-    if (!item || item._eaten) return;
+    removeFoodItem(item) {
+    if (!item || item._eaten) return false;
     item._eaten = true;
     let idx = item._idx;
     if (typeof idx !== 'number' || this.food[idx] !== item) {
       idx = this.food.indexOf(item);
-      if (idx === -1) return;
+      if (idx === -1) return true;
     }
     const last = this.food.pop();
     if (last && last !== item) {
@@ -2582,6 +2582,7 @@ class Game {
       last._idx = idx;
     }
     item._idx = -1;
+    return true;
   }
 
   spawnPower() {
@@ -2881,31 +2882,33 @@ class Game {
     this.collectForWorm(bot, false);
   }
 
-  collectForWorm(worm, isPlayer) {
-    const magnet = isPlayer && this.isPowerActive('magnet');
-    const range = magnet ? 210 + (worm.r || 12) : (worm.r || 12) * 1.12 + 14;
+   collectForWorm(worm, isPlayer) {
+    // Food sirf muh ya head ke contact me aane par khaya jaye (Magnet suction attractForWorm sambhalega)
+    const mouth = getWormMouthPoint(worm);
+    const headRange = (worm.r || 12) * 1.15 + 10;
+    const mouthRange = (worm.r || 12) * 0.95 + 14;
+    const queryRange = Math.max(headRange, mouthRange) + (worm.r || 12) + 24;
+
     const eatFood = f => {
-      if (!f || f._eaten) return;
       const hasFeast = isPlayer && this.isPowerActive('food');
       const hasDouble = isPlayer && this.isPowerActive('double');
-      // Popular-game unified rule: Score and Size ALWAYS grow together on every meal!
       const massMult = (hasFeast ? 2 : 1) * (hasDouble ? 1.5 : 1);
       const scoreMult = (hasDouble ? 2 : 1) * (hasFeast ? 2 : 1);
-      const massGain = foodMassGain(f.type.value, massMult);
-      const scoreGain = Math.max(1, Math.round(f.type.value * scoreMult));
+      const val = Math.max(1, Number(f.type?.value) || 10);
+      const massGain = foodMassGain(val, massMult);
+      const scoreGain = Math.max(1, Math.round(val * scoreMult));
 
       worm.mass += massGain;
       worm.score += scoreGain;
       worm.food++;
-      // Tactile gulp pulse on head/neck when swallowing food
-      worm.eatPulse = Math.min(1, (worm.eatPulse || 0) + (f.type.value >= 30 ? 0.85 : 0.45));
+      worm.eatPulse = Math.min(1, (worm.eatPulse || 0) + (val >= 30 ? 0.85 : 0.45));
 
       if (isPlayer) {
         this.totalScore = Math.round(worm.score);
         this.foodEaten++;
-        this.coinsEarned += Math.max(1, Math.round(f.type.value / 25));
+        this.coinsEarned += Math.max(1, Math.round(val / 25));
         if (this.save) {
-          const xpGain = (f.type.value / 14) * (this.isPowerActive('xp') ? 2 : 1);
+          const xpGain = (val / 14) * (this.isPowerActive('xp') ? 2 : 1);
           this._xpRemainder = (this._xpRemainder || 0) + xpGain;
           if (this._xpRemainder >= 1) {
             const whole = Math.floor(this._xpRemainder);
@@ -2913,8 +2916,8 @@ class Game {
             this._xpRemainder -= whole;
           }
         }
-        this.addParticles(f.x, f.y, f.orbColor || f.type.color, 3);
-        if (scoreGain >= 30 && this.elapsed - this._lastEatPopup > 0.22) {
+        this.addParticles(f.x, f.y, f.orbColor || f.type?.color || '#ffe16e', 3);
+        if (scoreGain >= 25 && this.elapsed - this._lastEatPopup > 0.2) {
           this.addPopup(f.x, f.y - 12, `+${scoreGain}`, f.isStar ? '#ffe666' : '#a8ffce');
           this._lastEatPopup = this.elapsed;
         }
@@ -2926,22 +2929,28 @@ class Game {
     };
 
     if (this.foodHash && this.foodHash.items.length > 0) {
-      const nearby = this.foodHash.query(worm.x, worm.y, range + 24, this._queryBuf);
+      const nearby = this.foodHash.query(mouth.x, mouth.y, queryRange, this._queryBuf);
       for (let i = 0; i < nearby.length; i++) {
         const f = nearby[i];
-        if (f._eaten) continue;
-        const limit = range + (f.r || 6);
-        const dx = worm.x - f.x;
-        const dy = worm.y - f.y;
-        if (dx * dx + dy * dy < limit * limit) {
-          this.removeFoodItem(f);
-          eatFood(f);
+        if (!f || f._eaten) continue;
+        const fr = f.r || 6;
+        const mLim = mouthRange + fr;
+        const mdx = mouth.x - f.x;
+        const mdy = mouth.y - f.y;
+        const hLim = headRange + fr;
+        const hdx = worm.x - f.x;
+        const hdy = worm.y - f.y;
+        if (mdx * mdx + mdy * mdy < mLim * mLim || hdx * hdx + hdy * hdy < hLim * hLim) {
+          if (this.removeFoodItem(f)) eatFood(f);
         }
       }
     } else {
       for (let i = this.food.length - 1; i >= 0; i--) {
         const f = this.food[i];
-        if (distance(worm, f) < range + (f.r || 6)) {
+        if (!f || f._eaten) continue;
+        const fr = f.r || 6;
+        if (distance(mouth, f) < mouthRange + fr || distance(worm, f) < headRange + fr) {
+          f._eaten = true;
           this.food.splice(i, 1);
           eatFood(f);
         }
@@ -2960,8 +2969,8 @@ class Game {
 
   attractForWorm(worm, strengthBoost = 1) {
     const magnet = worm.player && this.isPowerActive('magnet');
-    const range = magnet ? 480 + (worm.r || 12) * 2 : 185 + (worm.r || 12) * 1.8;
-    const strength = Math.min(0.22, (magnet ? 0.12 : 0.07) * strengthBoost);
+    const range = magnet ? 480 + (worm.r || 12) * 2.5 : 145 + (worm.r || 12) * 2.2;
+    const strength = Math.min(0.28, (magnet ? 0.17 : 0.11) * strengthBoost);
     const mouth = getWormMouthPoint(worm);
     const nearby = this.foodHash.query(mouth.x, mouth.y, range, this._queryBuf);
     for (let i = 0; i < nearby.length; i++) {
