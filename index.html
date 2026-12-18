@@ -441,11 +441,12 @@ function displayText(value) {
     catch { return ''; }
   });
 }
+// Guarantees no raw hex/rgb color codes can ever appear as visible UI names.
 function safeDisplayName(value, fallback = 'Classic') {
   const clean = displayText(value).replace(/#[0-9a-f]{3,8}\b/gi, '').replace(/rgba?\([^)]*\)/gi, '').trim();
   return clean || fallback;
 }
-const clampZoom = value => clamp(Number(value) || 1, 0.50, 1.65);
+const clampZoom = value => clamp(Number(value) || 1, 0.65, 1.65);
 const spawnProtectionRemaining = (worm, elapsed) => Math.max(0, (worm?.spawnProtectedUntil || 0) - elapsed);
 const canWormsCollide = (a, b, elapsed) => spawnProtectionRemaining(a, elapsed) <= 0 && spawnProtectionRemaining(b, elapsed) <= 0;
 const getTouchControlSide = (clientX, left, width) => clientX < left + width / 2 ? 'steer' : 'boost';
@@ -457,39 +458,27 @@ const circleHit = (a, b, padding = 0) => distance(a, b) < (a.r || 0) + (b.r || 0
 const random = (min, max, rng = Math.random) => min + (max - min) * rng();
 const formatNumber = value => Math.floor(value || 0).toLocaleString('en-IN');
 
-// Popular Worm-Arena Unified Growth Rules:
-// Eating food increases BOTH score and mass together, scaling thickness AND true length smoothly up to colossal sizes!
+// Unified AAA Popular-Game Growth Formulas:
+// Length AND thickness both scale smoothly and solely from worm.mass (never desynced on boost!).
 const MIN_WORM_MASS = 35;
 const STARTER_WORM_MASS = 50;
 const MASS_PER_FOOD_POINT = 1;
 const foodMassGain = (value, multiplier = 1) => Math.max(0, Number(value) || 0) * MASS_PER_FOOD_POINT * Math.max(0, Number(multiplier) || 0);
 
-// Smooth hybrid power+log thickness: 50 -> 12.6px, 250 -> 16.1px, 1000 -> 21.3px, 5000 -> 32.3px, 50000+ -> 54px!
-const wormRadiusForMass = mass => {
-  const m = Math.max(1, Number(mass) || 1);
-  return clamp(9.2 + Math.pow(Math.max(0, m - 20), 0.345) * 1.05 + Math.log10(Math.max(1, m / 600)) * 3.6, 11, 54);
-};
+// Smooth power-law thickness: starter (50) = 13.2px, 500 = 20.1px, 2000 = 27.2px, 10000 = 41.1px, max = 44px.
+const wormRadiusForMass = mass => clamp(9.5 + Math.pow(Math.max(0, (Number(mass) || 0) - 25), 0.36) * 1.15, 11, 44);
 
-// True spine length in world pixels: starts compact (180px), doubles fast, scales up to 5,600px colossal titan!
-const wormBodyLengthPx = mass => {
-  const m = Math.max(0, Number(mass) || 0);
-  return clamp(68 + Math.pow(m, 0.51) * 15.2 + Math.log10(Math.max(1, m / 800)) * 380, 135, 5600);
-};
+// Smooth power-law length: starter (50) = 21 segs, 500 = 43 segs, 2000 = 74 segs, 10000 = 148 segs, max = 240 segs.
+const segmentsForMass = mass => clamp(Math.floor(11 + Math.pow(Math.max(0, Number(mass) || 0), 0.48) * 1.65), 14, 240);
 
-// HUD Length counter (continuous visible growth with score/mass, no tiny ceiling!)
-const segmentsForMass = mass => {
-  const m = Math.max(0, Number(mass) || 0);
-  return Math.max(12, Math.floor(10 + Math.pow(m, 0.52) * 1.15));
-};
-
-// Base trail-index stride between adjacent visual body discs (0.62 * r = 69% disc overlap = 100% smooth tube, low GPU cost).
-const segmentStrideForRadius = radius => clamp(((Number(radius) || 12) * 0.62) / 4, 1.7, 8.4);
+// Exact trail-index stride between adjacent visual body segments (shared by render, collision, and death drops).
+const segmentStrideForRadius = radius => clamp(((Number(radius) || 12) * 0.52) / 4, 1.8, 5.8);
 
 const newWormSpawnMass = (roll = Math.random()) => {
   const r = clamp(Number(roll) || 0, 0, 1);
-  if (r < 0.60) return Math.round(45 + (r / 0.60) * 125);          // 45..170 nimble rivals
-  if (r < 0.87) return Math.round(180 + ((r - 0.60) / 0.27) * 420); // 180..600 solid mid rivals
-  return Math.round(620 + ((r - 0.87) / 0.13) * 1180);              // 620..1800 big boss rivals
+  if (r < 0.62) return Math.round(40 + (r / 0.62) * 110);          // 40..150 starter bots
+  if (r < 0.88) return Math.round(160 + ((r - 0.62) / 0.26) * 340); // 160..500 mid rivals
+  return Math.round(520 + ((r - 0.88) / 0.12) * 680);               // 520..1200 boss rivals
 };
 
 const rewardedAdCompleted = result => result === true || result?.rewarded === true;
@@ -506,18 +495,18 @@ function makeDefaultSave() {
     version: 1, username: 'Player', coins: 250, xp: 0, selectedSkin: 0, unlockedSkins: [0, 1, 2, 3],
     selectedTheme: 'meadow', unlockedThemes: ['meadow'], gamesPlayed: 0, totalFood: 0, totalKills: 0,
     bestScore: 0, longestWorm: 0, bestTime: 0, totalScore: 0, missions: {}, achievements: [],
-    lastLeaderboard: [],
     lastDailyClaim: '', dailyStreak: 0, settings: { sound: true, music: true, quality: 'auto', joystick: true },
     workshop: { foodStyle: 'classic', particles: true, emoji: '😎' }
   };
 }
 
 // Samples the dead worm's EXACT visible body silhouette (head-to-tail curve, thickness, and taper)
-// so death food forms a dense, glowing ribbon matching the dead worm's exact shape and size!
+// so death food forms a dense, juicy ribbon matching the dead worm's exact shape and size!
 function trailFoodPositions(worm, count) {
   if (!worm || count <= 0) return [];
   const r = worm.r || wormRadiusForMass(worm.mass || STARTER_WORM_MASS);
-  const bodyPx = wormBodyLengthPx(worm.mass || STARTER_WORM_MASS);
+  const segs = segmentsForMass(worm.mass || STARTER_WORM_MASS);
+  const stride = segmentStrideForRadius(r);
   const positions = [];
 
   const hasRing = Boolean(worm._rx && worm._rLen > 0);
@@ -525,7 +514,8 @@ function trailFoodPositions(worm, count) {
   const totalAvailable = hasRing ? worm._rLen : trail.length;
   if (!totalAvailable) return [];
 
-  const visibleMaxIdx = Math.min(totalAvailable - 1, Math.max(1, Math.round(bodyPx / 4)));
+  // Clamp sampling strictly to the worm's VISIBLE body length (never beyond the tail tip!)
+  const visibleMaxIdx = Math.min(totalAvailable - 1, Math.max(1, Math.round((segs - 1) * stride)));
   const getPt = idx => {
     const clamped = clamp(idx, 0, totalAvailable - 1);
     if (hasRing) {
@@ -535,12 +525,12 @@ function trailFoodPositions(worm, count) {
     return trail[clamped];
   };
 
-  // Perpendicular width spread scales with worm thickness (thin worm = clean ribbon, colossal boss = wide juicy carpet)
-  const lanes = r >= 34 ? [-0.62, -0.22, 0.22, 0.62] : (r >= 18 ? [-0.4, 0, 0.4] : [-0.18, 0.18]);
+  // Multi-lane perpendicular spread scales with worm thickness (thin worm = clean ribbon, fat giant = thick juicy carpet)
+  const lanes = r >= 28 ? [-0.56, -0.2, 0.2, 0.56] : (r >= 17 ? [-0.38, 0, 0.38] : [-0.18, 0.18]);
   const denom = Math.max(1, count - 1);
 
   for (let i = 0; i < count; i++) {
-    const pct = i / denom;
+    const pct = i / denom; // 0 = head, 1 = tail tip
     const rawIdx = Math.round(pct * visibleMaxIdx);
     const p = getPt(rawIdx);
     const pPrev = getPt(Math.max(0, rawIdx - 2));
@@ -552,9 +542,10 @@ function trailFoodPositions(worm, count) {
     if (tLen > 0.001) { tx /= tLen; ty /= tLen; }
     else { tx = Math.cos(worm.angle || 0); ty = Math.sin(worm.angle || 0); }
 
+    // Perpendicular normal vector across worm width
     const nx = -ty;
     const ny = tx;
-    const taper = pct > 0.84 ? 0.56 + ((1 - pct) / 0.16) * 0.44 : 1;
+    const taper = pct > 0.84 ? 0.58 + ((1 - pct) / 0.16) * 0.42 : 1;
     const lane = lanes[i % lanes.length];
     const jitter = ((i * 37) % 11 - 5) * 0.025;
     const lateral = (lane + jitter) * r * taper;
@@ -578,13 +569,12 @@ function loadSave() {
     if (!raw) return base;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return base;
-    const merged = { ...base, ...parsed };
-    merged.settings = { ...base.settings, ...(parsed.settings || {}) };
-    merged.workshop = { ...base.workshop, ...(parsed.workshop || {}) };
+    const merged = {...base, ...parsed};
+    merged.settings = {...base.settings, ...(parsed.settings || {})};
+    merged.workshop = {...base.workshop, ...(parsed.workshop || {})};
     if (!Array.isArray(merged.unlockedSkins)) merged.unlockedSkins = [0];
     if (!Array.isArray(merged.unlockedThemes)) merged.unlockedThemes = ['meadow'];
     if (!Array.isArray(merged.achievements)) merged.achievements = [];
-    if (!Array.isArray(merged.lastLeaderboard)) merged.lastLeaderboard = [];
     return merged;
   } catch (error) {
     console.warn('Save data could not be loaded; using a fresh profile.', error);
@@ -596,18 +586,18 @@ function saveData(data) {
   catch (error) { console.warn('Save failed (storage may be full or disabled).', error); return false; }
 }
 function localDayKey(date = new Date()) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 }
 function claimDaily(save, date = new Date()) {
   const today = localDayKey(date);
-  if (save.lastDailyClaim === today) return { ok: false, reason: 'already' };
-  const yesterday = new Date(date); yesterday.setDate(yesterday.getDate() - 1);
+  if (save.lastDailyClaim === today) return {ok:false, reason:'already'};
+  const yesterday = new Date(date); yesterday.setDate(yesterday.getDate()-1);
   save.dailyStreak = save.lastDailyClaim === localDayKey(yesterday) ? (save.dailyStreak % 14) + 1 : 1;
   save.lastDailyClaim = today;
-  const reward = { coins: 60 + save.dailyStreak * 20, xp: 40 + save.dailyStreak * 10, day: save.dailyStreak };
+  const reward = {coins: 60 + save.dailyStreak * 20, xp: 40 + save.dailyStreak * 10, day:save.dailyStreak};
   save.coins += reward.coins; save.xp += reward.xp;
   saveData(save);
-  return { ok: true, reward };
+  return {ok:true,reward};
 }
 
 /* === js/spatial.js === */
@@ -728,7 +718,7 @@ function foodAttract(food, target, radius, strength = 0.04) {
   const d2 = dx * dx + dy * dy;
   if (d2 >= radius * radius) return Math.sqrt(d2);
   const d = Math.sqrt(d2);
-  if (d > 4) {
+  if (d > 3) {
     food.x += dx * strength;
     food.y += dy * strength;
   }
@@ -865,11 +855,10 @@ class Camera {
 }
 
 /* === js/collision.js === */
-// Ultra-fast radius-adaptive collision detection: O(1) AABB reject + zero giant-worm CPU spikes.
+// Ultra-fast collision detection synced to each worm's exact visible body length.
 function computeWormBounds(worm) {
   if (!worm) return null;
-  const r = worm.r || 12;
-  const pad = r + 10;
+  const pad = (worm.r || 12) + 8;
   let minX = worm.x - pad;
   let maxX = worm.x + pad;
   let minY = worm.y - pad;
@@ -882,9 +871,7 @@ function computeWormBounds(worm) {
     const head = worm._rHead;
     const mask = worm._rMask;
     len = Math.min(worm._rLen, worm._visLen || worm._rLen);
-    // Adaptive bounds sampling step scales with worm radius so giant worms scan fast
-    const step = Math.max(4, Math.floor((r * 0.65) / 4));
-    for (let i = 0; i < len; i += step) {
+    for (let i = 0; i < len; i += 4) {
       const s = (head + i) & mask;
       const x = rx[s], y = ry[s];
       if (x - pad < minX) minX = x - pad;
@@ -931,7 +918,7 @@ function bodyHitsTrail(head, owner) {
 
   const headR = head.r || 12;
   const ownerR = owner.r || 12;
-  const hitR = headR * 0.88 + ownerR * 0.80;
+  const hitR = headR + ownerR * 0.78;
   const hitR2 = hitR * hitR;
   const hx = head.x;
   const hy = head.y;
@@ -949,22 +936,11 @@ function bodyHitsTrail(head, owner) {
     const ry = owner._ry;
     const rh = owner._rHead;
     const mask = owner._rMask;
-    // Start cleanly behind owner's head (nose-to-nose contact goes fairly to headsCollide!)
-    const startIdx = Math.max(4, Math.ceil((ownerR * 0.65) / 4));
-    // Radius-adaptive step guarantees zero tunneling while cutting giant-worm checks by 3x-5x!
-    const step = Math.max(2, Math.floor((ownerR * 0.44) / 4));
-    for (let i = startIdx; i < len; i += step) {
+    for (let i = 4; i < len; i += 2) {
       const s = (rh + i) & mask;
       const dx = hx - rx[s];
       const dy = hy - ry[s];
       if (dx * dx + dy * dy < hitR2) return true;
-    }
-    // Always check the tail tip as well
-    if (len > startIdx) {
-      const tailSlot = (rh + len - 1) & mask;
-      const tdx = hx - rx[tailSlot];
-      const tdy = hy - ry[tailSlot];
-      if (tdx * tdx + tdy * tdy < hitR2 * 0.72) return true;
     }
     return false;
   }
@@ -1038,11 +1014,13 @@ function makeSegmentSprite(fillColor, spot = false) {
   const g = c.getContext('2d');
   g.translate(SEG_HALF, SEG_HALF);
 
+  // Soft ground contact shadow
   g.beginPath();
   g.arc(0, 4.5, SEG_RADIUS * 0.96, 0, Math.PI * 2);
   g.fillStyle = 'rgba(10,32,25,0.16)';
   g.fill();
 
+  // Main glossy body segment
   g.beginPath();
   g.arc(0, 0, SEG_RADIUS, 0, Math.PI * 2);
   g.fillStyle = fillColor;
@@ -1051,6 +1029,7 @@ function makeSegmentSprite(fillColor, spot = false) {
   g.strokeStyle = 'rgba(18,42,34,0.34)';
   g.stroke();
 
+  // Dorsal specular highlight
   g.beginPath();
   g.arc(-SEG_RADIUS * 0.28, -SEG_RADIUS * 0.32, SEG_RADIUS * 0.32, 0, Math.PI * 2);
   g.fillStyle = 'rgba(255,255,255,0.28)';
@@ -1069,6 +1048,7 @@ function getSkinPaletteSprites(skin) {
   if (typeof document === 'undefined') return null;
   if (skin.pattern === 'rainbow') {
     if (!RAINBOW_SPRITES) {
+      // Comma-separated HSL syntax guarantees 100% compatibility across all Android WebViews & iframes.
       RAINBOW_SPRITES = Array.from({ length: 24 }, (_, i) =>
         makeSegmentSprite(`hsl(${i * 15}, 88%, 62%)`, false)
       );
@@ -1093,8 +1073,7 @@ function getSkinPaletteSprites(skin) {
 
 function getSkinColorForIndex(skin, index) {
   if (!skin) return '#ffe16e';
-  // Quantized 24-step rainbow hues keep offscreen loot orb sprite cache 100% warm with zero cache clears!
-  if (skin.pattern === 'rainbow') return `hsl(${((index * 2) % 24) * 15}, 88%, 62%)`;
+  if (skin.pattern === 'rainbow') return `hsl(${(index * 24) % 360}, 88%, 62%)`;
   if (skin.pattern === 'galaxy') return index % 4 === 0 ? '#fff1be' : (index % 2 ? skin.a : skin.b);
   if (skin.pattern === 'glow') return index % 3 === 0 ? '#fff4a3' : (index % 2 ? skin.a : skin.b);
   if (skin.pattern === 'stripe') return index % 3 === 0 ? skin.b : skin.a;
@@ -1149,6 +1128,8 @@ function getNameplateSprite(worm) {
   return c;
 }
 
+// Samples an exact arc-length distance behind the worm's live head with silky sub-pixel interpolation.
+// Writes coordinates into outX[idx], outY[idx] with ZERO heap allocation.
 function sampleSpineInto(worm, arcDist, outX, outY, outIdx) {
   const rx = worm._rx;
   const ry = worm._ry;
@@ -1197,9 +1178,10 @@ function getWormTailPoint(worm) {
 function createWorm({ x, y, angle = 0, name = 'Worm', skin, player = false, mass = STARTER_WORM_MASS, ai = 0 }) {
   const baseSpeed = player ? 150 : 128 + Math.random() * 26;
   const r = wormRadiusForMass(mass);
-  const bodyPx = wormBodyLengthPx(mass);
-  const visLen = Math.min(RING_CAP - 12, Math.max(32, Math.ceil(bodyPx / TRAIL_STEP) + 6));
-  const initPoints = Math.min(RING_CAP, visLen + 14);
+  const segs = segmentsForMass(mass);
+  const stride = segmentStrideForRadius(r);
+  const visLen = Math.min(RING_CAP - 8, Math.max(24, Math.ceil(segs * stride) + 4));
+  const initPoints = Math.min(RING_CAP, visLen + 16);
   const rx = new Float32Array(RING_CAP);
   const ry = new Float32Array(RING_CAP);
   const cos = Math.cos(angle);
@@ -1215,8 +1197,7 @@ function createWorm({ x, y, angle = 0, name = 'Worm', skin, player = false, mass
   return {
     id: Math.random().toString(36).slice(2),
     x, y, angle, targetAngle: angle, wanderAngle: angle, name, skin, player, mass, ai,
-    speed: baseSpeed, baseSpeed, r, bodyPx,
-    eatPulse: 0,
+    speed: baseSpeed, baseSpeed, r,
     alive: true, boosting: false, wantBoost: false, isLeader: false,
     trail, _rx: rx, _ry: ry, _rHead: 0, _rLen: initPoints, _visLen: visLen,
     _headDist: TRAIL_STEP, _rMask: RING_MASK,
@@ -1231,21 +1212,14 @@ function createWorm({ x, y, angle = 0, name = 'Worm', skin, player = false, mass
 
 function updateWormTrail(worm, dt, targetAngle, world, boost = false) {
   const safeDt = Math.max(0, dt);
-  const smoothRate = 1 - Math.exp(-8.5 * Math.max(0.008, safeDt));
+  // Smoothly interpolate visual radius toward target mass radius so eating & boosting feel buttery.
   const targetR = wormRadiusForMass(worm.mass);
-  worm.r = worm.r ? worm.r + (targetR - worm.r) * smoothRate : targetR;
-
-  const targetBodyPx = wormBodyLengthPx(worm.mass);
-  worm.bodyPx = worm.bodyPx ? worm.bodyPx + (targetBodyPx - worm.bodyPx) * smoothRate : targetBodyPx;
-
-  if (worm.eatPulse > 0.005) worm.eatPulse *= Math.pow(0.015, safeDt);
-  else worm.eatPulse = 0;
-
+  worm.r = worm.r ? worm.r + (targetR - worm.r) * (1 - Math.exp(-9 * Math.max(0.008, safeDt))) : targetR;
   worm.targetAngle = targetAngle;
   worm.boosting = !!boost;
 
-  // Frame-rate independent, mass-scaled smooth turning (nimble starter, weighty colossal titan)
-  const agility = clamp(1.18 - (worm.r - 11) * 0.0135, 0.48, 1.18);
+  // Frame-rate independent, mass-scaled ultra-responsive turning.
+  const agility = clamp(1.16 - (worm.r - 11) * 0.014, 0.56, 1.16);
   const turnRate = 8.4 * agility * (boost ? 0.88 : 1);
   const turn = 1 - Math.exp(-turnRate * safeDt);
   worm.angle = angleLerp(worm.angle, targetAngle, turn);
@@ -1260,10 +1234,16 @@ function updateWormTrail(worm, dt, targetAngle, world, boost = false) {
   worm.x = clamp(worm.x + Math.cos(worm.angle) * step, 24, world.width - 24);
   worm.y = clamp(worm.y + Math.sin(worm.angle) * step, 24, world.height - 24);
 
-  const visLen = Math.min(RING_CAP - 12, Math.max(32, Math.ceil(worm.bodyPx / TRAIL_STEP) + 6));
-  const keep = Math.min(RING_CAP, visLen + 14);
+  const desiredSegs = segmentsForMass(worm.mass);
+  const stride = segmentStrideForRadius(worm.r);
+  const visLen = Math.min(RING_CAP - 8, Math.max(24, Math.ceil(desiredSegs * stride) + 4));
+  const keep = Math.min(RING_CAP, visLen + 16);
   worm._visLen = visLen;
 
+  // Exact Arc-Length Circular Ring Buffer:
+  // Slot _rHead is ALWAYS the live head (worm.x, worm.y).
+  // Slot (_rHead + 1) is ALWAYS the last locked 4px-spaced spine anchor.
+  // Works identically at 30Hz, 60Hz, 90Hz, 120Hz, 144Hz, and 240Hz — body NEVER detaches from head!
   if (worm._rx) {
     const rx = worm._rx;
     const ry = worm._ry;
@@ -1289,8 +1269,10 @@ function updateWormTrail(worm, dt, targetAngle, world, boost = false) {
         const inv = TRAIL_STEP / dist;
         ax += dx * inv;
         ay += dy * inv;
+        // Lock exact 4px-spaced point into current head slot
         rx[worm._rHead] = ax;
         ry[worm._rHead] = ay;
+        // Advance ring head slot in O(1)
         worm._rHead = (worm._rHead - 1) & RING_MASK;
         if (worm._rLen < keep) worm._rLen++;
         dx = worm.x - ax;
@@ -1298,6 +1280,7 @@ function updateWormTrail(worm, dt, targetAngle, world, boost = false) {
         dist = Math.hypot(dx, dy);
       }
 
+      // Write live sub-pixel head position into _rHead
       rx[worm._rHead] = worm.x;
       ry[worm._rHead] = worm.y;
       worm._headDist = dist;
@@ -1311,15 +1294,14 @@ function updateWormTrail(worm, dt, targetAngle, world, boost = false) {
 }
 
 function bodyPoints(worm) {
-  const bodyPx = worm.bodyPx || wormBodyLengthPx(worm.mass);
-  const r = worm.r || wormRadiusForMass(worm.mass);
-  const count = clamp(Math.ceil(bodyPx / Math.max(8, r * 0.72)), 12, 90);
-  const spacing = bodyPx / Math.max(1, count - 1);
+  const count = segmentsForMass(worm.mass);
   const points = [];
+  const r = worm.r || wormRadiusForMass(worm.mass);
+  const segSpacing = segmentStrideForRadius(r) * TRAIL_STEP;
   if (worm._rx && worm._rLen > 1) {
     const tmpX = [0], tmpY = [0];
     for (let i = count - 1; i >= 1; i--) {
-      sampleSpineInto(worm, i * spacing, tmpX, tmpY, 0);
+      sampleSpineInto(worm, i * segSpacing, tmpX, tmpY, 0);
       points.push({ x: tmpX[0], y: tmpY[0] });
     }
     return points;
@@ -1327,41 +1309,32 @@ function bodyPoints(worm) {
   const trail = worm.trail;
   if (!trail || !trail.length) return points;
   const lastIdx = trail.length - 1;
+  const stride = segmentStrideForRadius(r);
   for (let i = count - 1; i >= 1; i--) {
-    const idx = Math.min(lastIdx, Math.round((i / Math.max(1, count - 1)) * lastIdx));
-    const p = trail[idx];
+    const p = trail[Math.min(lastIdx, Math.round(i * stride))];
     if (p) points.push(p);
   }
   return points;
 }
 
-// Reusable zero-GC typed buffers for drawWorm and drawSpawnShield
-const DRAW_X = new Float32Array(180);
-const DRAW_Y = new Float32Array(180);
+const DRAW_X = new Float32Array(260);
+const DRAW_Y = new Float32Array(260);
 
-function drawWorm(ctx, worm, skin, time, zoom = 1, view = null, fpsAvg = 60) {
+function drawWorm(ctx, worm, skin, time, zoom = 1, view = null) {
   const radius = worm.r || wormRadiusForMass(worm.mass);
   const bounds = worm._bounds;
   if (view && bounds) {
-    const margin = radius + 52;
+    const margin = radius + 48;
     if (bounds.maxX + margin < view.minX || bounds.minX - margin > view.maxX ||
         bounds.maxY + margin < view.minY || bounds.minY - margin > view.maxY) {
       return;
     }
   }
 
-  // Constant-Time O(1) GPU Adaptive LOD:
-  // Even a 500,000-score colossal titan renders <=145 discs evenly covering its full 5,600px body with ZERO gaps & ZERO hang!
-  const bodyPx = worm.bodyPx || wormBodyLengthPx(worm.mass);
-  const baseSpacing = Math.max(6.8, radius * 0.62);
-  const rawDiscs = Math.max(14, Math.ceil(bodyPx / baseSpacing));
-  const maxDiscs = fpsAvg < 46 ? 105 : (zoom < 0.72 ? 132 : 152);
-  const count = Math.min(maxDiscs, rawDiscs);
-  const segSpacing = bodyPx / Math.max(1, count - 1);
-  // Subtle radius boost only if extreme LOD widened spacing, preventing any scalloped gap
-  const lodBoost = segSpacing > radius * 0.72 ? clamp(1 + (segSpacing / radius - 0.72) * 0.25, 1, 1.1) : 1;
-
+  const count = Math.min(245, segmentsForMass(worm.mass));
+  const segSpacing = segmentStrideForRadius(radius) * TRAIL_STEP;
   let len = 0;
+
   if (worm._rx && worm._rLen > 1) {
     for (let i = count - 1; i >= 0; i--) {
       sampleSpineInto(worm, i * segSpacing, DRAW_X, DRAW_Y, len);
@@ -1370,9 +1343,9 @@ function drawWorm(ctx, worm, skin, time, zoom = 1, view = null, fpsAvg = 60) {
   } else {
     const trail = worm.trail || [];
     const lastIdx = Math.max(0, trail.length - 1);
+    const stride = segmentStrideForRadius(radius);
     for (let i = count - 1; i >= 0; i--) {
-      const idx = Math.min(lastIdx, Math.round((i / Math.max(1, count - 1)) * lastIdx));
-      const p = trail[idx] || worm;
+      const p = trail[Math.min(lastIdx, Math.round(i * stride))] || worm;
       DRAW_X[len] = p.x;
       DRAW_Y[len] = p.y;
       len++;
@@ -1391,35 +1364,31 @@ function drawWorm(ctx, worm, skin, time, zoom = 1, view = null, fpsAvg = 60) {
     ctx.lineJoin = 'round';
     ctx.beginPath();
     ctx.moveTo(DRAW_X[0], DRAW_Y[0]);
-    const auraStep = len > 70 ? 3 : 2;
-    for (let i = 1; i < len; i += auraStep) ctx.lineTo(DRAW_X[i], DRAW_Y[i]);
+    for (let i = 1; i < len; i += 2) ctx.lineTo(DRAW_X[i], DRAW_Y[i]);
     ctx.lineTo(worm.x, worm.y);
     const pulse = 0.24 + 0.1 * Math.sin(time * 0.016);
     ctx.strokeStyle = hasPower ? `rgba(255,241,166,${pulse})` : `rgba(255,220,110,${pulse})`;
-    ctx.lineWidth = radius * 2.5;
+    ctx.lineWidth = radius * 2.55;
     ctx.stroke();
     ctx.restore();
   }
 
-  const vMinX = view ? view.minX - radius - 14 : -Infinity;
-  const vMaxX = view ? view.maxX + radius + 14 : Infinity;
-  const vMinY = view ? view.minY - radius - 14 : -Infinity;
-  const vMaxY = view ? view.maxY + radius + 14 : Infinity;
+  const vMinX = view ? view.minX - radius - 10 : -Infinity;
+  const vMaxX = view ? view.maxX + radius + 10 : Infinity;
+  const vMinY = view ? view.minY - radius - 10 : -Infinity;
+  const vMaxY = view ? view.maxY + radius + 10 : Infinity;
   const denom = Math.max(1, len - 1);
   const sprites = getSkinPaletteSprites(skin);
   const isRainbow = skin.pattern === 'rainbow';
   const rainbowShift = isRainbow ? Math.floor((time * 0.004) % 24) : 0;
-  const eatPulse = worm.eatPulse || 0;
 
   for (let i = 0; i < len; i++) {
     const px = DRAW_X[i];
     const py = DRAW_Y[i];
     if (px < vMinX || px > vMaxX || py < vMinY || py > vMaxY) continue;
     const pct = i / denom;
-    const taper = pct < 0.14 ? 0.56 + (pct / 0.14) * 0.26 : 0.84 + 0.16 * Math.sin(pct * Math.PI * 0.65);
-    // Subtle gulp swell near the neck when swallowing food!
-    const gulp = (eatPulse > 0.01 && pct > 0.82) ? 1 + eatPulse * 0.14 * ((pct - 0.82) / 0.18) : 1;
-    const r = radius * taper * lodBoost * gulp;
+    const taper = pct < 0.14 ? 0.56 + (pct / 0.14) * 0.26 : 0.82 + 0.18 * Math.sin(pct * Math.PI * 0.65);
+    const r = radius * taper;
 
     if (sprites) {
       let sp;
@@ -1447,14 +1416,13 @@ function drawWorm(ctx, worm, skin, time, zoom = 1, view = null, fpsAvg = 60) {
     }
   }
 
-  if (worm.x >= vMinX - 36 && worm.x <= vMaxX + 36 && worm.y >= vMinY - 36 && worm.y <= vMaxY + 36) {
+  if (worm.x >= vMinX - 30 && worm.x <= vMaxX + 30 && worm.y >= vMinY - 30 && worm.y <= vMaxY + 30) {
     ctx.save();
     ctx.translate(worm.x, worm.y);
     ctx.rotate(worm.angle);
 
-    const headPulse = 1 + eatPulse * 0.1;
-    const stretch = (worm.boosting ? 1.18 : 1.08) * headPulse;
-    const squash = (worm.boosting ? 0.91 : 0.96) * headPulse;
+    const stretch = worm.boosting ? 1.18 : 1.08;
+    const squash = worm.boosting ? 0.91 : 0.96;
     ctx.beginPath();
     ctx.ellipse(1, 0, radius * stretch, radius * squash, 0, 0, Math.PI * 2);
     ctx.fillStyle = skin.a;
@@ -1475,7 +1443,7 @@ function drawWorm(ctx, worm, skin, time, zoom = 1, view = null, fpsAvg = 60) {
       Math.cos((worm.targetAngle ?? worm.angle) - worm.angle)
     );
     const pupilShiftY = clamp(lookDelta * 2.2, -1.6, 1.6);
-    const eyeR = clamp(radius * 0.34, 3.6, 9.5);
+    const eyeR = clamp(radius * 0.34, 3.6, 8.5);
     const eyeX = radius * 0.38;
     const eyeY = radius * 0.46;
     for (const ey of [-1, 1]) {
@@ -1496,7 +1464,7 @@ function drawWorm(ctx, worm, skin, time, zoom = 1, view = null, fpsAvg = 60) {
     }
 
     ctx.beginPath();
-    ctx.arc(radius * 0.72, 0, clamp(radius * 0.22, 2.5, 5.6), 0.18, Math.PI - 0.18);
+    ctx.arc(radius * 0.72, 0, clamp(radius * 0.22, 2.5, 5.2), 0.18, Math.PI - 0.18);
     ctx.strokeStyle = '#5c333b';
     ctx.lineWidth = Math.max(1.4, radius * 0.11);
     ctx.stroke();
@@ -1505,7 +1473,7 @@ function drawWorm(ctx, worm, skin, time, zoom = 1, view = null, fpsAvg = 60) {
     if (worm.isLeader) {
       const crown = getCrownSprite();
       if (crown) {
-        const s = Math.max(22, radius * 1.25);
+        const s = Math.max(22, radius * 1.4);
         ctx.drawImage(crown, worm.x - s * 0.5, worm.y - radius - 36 - s * 0.5, s, s);
       }
     }
@@ -2058,8 +2026,6 @@ class Controls {
 /* === js/game.js === */
 const STREAK_LABELS = ['', '', 'DOUBLE KILL!', 'TRIPLE KILL!', 'MEGA KILL!', 'UNSTOPPABLE!'];
 const STREAK_BONUS = [0, 0, 20, 40, 70, 100];
-const SHIELD_X = new Float32Array(48);
-const SHIELD_Y = new Float32Array(48);
 
 class Game {
   constructor(canvas, { onUpdate = () => {}, onGameOver = () => {}, onNotice = () => {}, onSound = () => {}, onStreak = () => {} } = {}) {
@@ -2096,10 +2062,8 @@ class Game {
     this.killStreak = 0;
     this.killStreakTimer = 0;
     this._xpRemainder = 0;
-    this._foodTarget = 500;
-    this._maxFoodTotal = 980;
+    this._foodTarget = 520;
     this._fpsAvg = 60;
-    this._lastEatPopup = 0;
     this.elapsed = 0;
     this.last = 0;
     this.raf = 0;
@@ -2141,14 +2105,12 @@ class Game {
 
   getQualityProfile() {
     const q = this.save?.settings?.quality || 'auto';
-    if (q === 'low') return { dprMax: 1, maxParticles: 40, foodCap: 340, maxFoodTotal: 680 };
-    if (q === 'high') return { dprMax: 2, maxParticles: 140, foodCap: 540, maxFoodTotal: 1120 };
-    const isCoarse = typeof window !== 'undefined' && (
-      (navigator.maxTouchPoints || 0) > 0 || window.matchMedia?.('(pointer: coarse)')?.matches
-    );
+    if (q === 'low') return { dprMax: 1, maxParticles: 45, foodCap: 380 };
+    if (q === 'high') return { dprMax: 2, maxParticles: 150, foodCap: 560 };
+    const isCoarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
     return isCoarse
-      ? { dprMax: 1.35, maxParticles: 70, foodCap: 410, maxFoodTotal: 820 }
-      : { dprMax: 1.6, maxParticles: 105, foodCap: 500, maxFoodTotal: 1020 };
+      ? { dprMax: 1.35, maxParticles: 75, foodCap: 430 }
+      : { dprMax: 1.6, maxParticles: 110, foodCap: 520 };
   }
 
   getEmojiSprite(char, size = 28) {
@@ -2171,12 +2133,13 @@ class Game {
     return sp;
   }
 
+  // Pre-rendered luminous glowing death/boost orb cached by color for ultra-fast 60fps drawImage!
   getLootOrbSprite(color = '#ffe16e', isStar = false) {
     if (typeof document === 'undefined') return null;
     const key = `${color}|${isStar ? 1 : 0}`;
     let sp = this._lootSpriteCache.get(key);
     if (!sp) {
-      if (this._lootSpriteCache.size > 140) this._lootSpriteCache.clear();
+      if (this._lootSpriteCache.size > 96) this._lootSpriteCache.clear();
       const dim = 64;
       const half = 32;
       const c = document.createElement('canvas');
@@ -2185,6 +2148,7 @@ class Game {
       const g = c.getContext('2d');
       g.translate(half, half);
 
+      // Soft luminous outer aura
       const halo = g.createRadialGradient(0, 0, 8, 0, 0, 30);
       halo.addColorStop(0, color);
       halo.addColorStop(0.55, color);
@@ -2196,6 +2160,7 @@ class Game {
       g.fill();
       g.globalAlpha = 1;
 
+      // Vivid glossy energy orb body
       g.beginPath();
       g.arc(0, 0, 17, 0, Math.PI * 2);
       g.fillStyle = color;
@@ -2204,6 +2169,7 @@ class Game {
       g.strokeStyle = 'rgba(255,255,255,0.88)';
       g.stroke();
 
+      // Bright glowing inner core
       const core = g.createRadialGradient(-4, -4, 1, 0, 0, 13);
       core.addColorStop(0, 'rgba(255,255,255,0.95)');
       core.addColorStop(0.45, 'rgba(255,255,255,0.35)');
@@ -2396,6 +2362,8 @@ class Game {
   }
 
   resize() {
+    // Prefer clientWidth/clientHeight (true untransformed layout box) so virtual 90deg landscape
+    // keeps exact horizontal landscape dimensions instead of swapped bounding-box dimensions.
     const rect = this.canvas.getBoundingClientRect();
     const cssW = Math.max(1, this.canvas.clientWidth || rect.width || window.innerWidth || 960);
     const cssH = Math.max(1, this.canvas.clientHeight || rect.height || window.innerHeight || 540);
@@ -2415,7 +2383,6 @@ class Game {
     this.resize();
     const quality = this.getQualityProfile();
     this._foodTarget = quality.foodCap;
-    this._maxFoodTotal = quality.maxFoodTotal;
     this.state = 'playing';
     this.elapsed = 0;
     this.timeLeft = 180;
@@ -2425,7 +2392,6 @@ class Game {
     this.killStreakTimer = 0;
     this._xpRemainder = 0;
     this._fpsAvg = 60;
-    this._lastEatPopup = 0;
     this.foodEaten = 0;
     this.coinsEarned = 0;
     this.gemsEarned = 0;
@@ -2452,26 +2418,24 @@ class Game {
       player: true,
       mass: startMass
     });
-    this.player.baseSpeed = 182;
-    this.player.speed = 182;
+    this.player.baseSpeed = 180;
+    this.player.speed = 180;
     this.player.spawnProtectedUntil = this.elapsed + 3;
     this.pointerAngle = this.player.angle;
     this.totalScore = Math.round(this.player.score);
     this.bestMass = this.player.mass;
 
-    const isMobile = typeof window !== 'undefined' && (
-      (navigator.maxTouchPoints || 0) > 0 || window.matchMedia?.('(pointer: coarse)')?.matches
-    );
-    const minBots = isMobile ? 22 : 28;
-    const maxBots = isMobile ? 28 : 38;
-    const botCount = Math.min(maxBots, Math.max(minBots, Math.floor((this.cssWidth * this.cssHeight) / 26000)));
+    const isMobile = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
+    const minBots = isMobile ? 24 : 30;
+    const maxBots = isMobile ? 32 : 42;
+    const botCount = Math.min(maxBots, Math.max(minBots, Math.floor((this.cssWidth * this.cssHeight) / 24000)));
     this.bots = [];
     for (let i = 0; i < botCount; i++) this.bots.push(this.makeBot(i));
 
     this.food = [];
     for (let i = 0; i < this._foodTarget; i++) this.spawnFood();
     this.powerItems = [];
-    for (let i = 0; i < 12; i++) this.spawnPower();
+    for (let i = 0; i < 13; i++) this.spawnPower();
 
     this.camera.x = this.player.x;
     this.camera.y = this.player.y;
@@ -2489,7 +2453,7 @@ class Game {
     const x = clamp(WORLD.width / 2 + Math.cos(angle) * rad, 110, WORLD.width - 110);
     const y = clamp(WORLD.height / 2 + Math.sin(angle) * rad, 110, WORLD.height - 110);
     const skin = SKINS[Math.floor(Math.random() * SKINS.length)];
-    const startMass = this.mode === 'giant' ? Math.round(random(400, 1600)) : newWormSpawnMass();
+    const startMass = this.mode === 'giant' ? Math.round(random(350, 1400)) : newWormSpawnMass();
     const bot = createWorm({
       x, y,
       angle: random(-Math.PI, Math.PI),
@@ -2506,25 +2470,7 @@ class Game {
     return bot;
   }
 
-  // Enforces strict hard upper cap on arena food so giant-worm death bursts NEVER cause lag/hang!
-  enforceFoodCap(incomingIsLoot = false) {
-    const cap = this._maxFoodTotal || 980;
-    if (this.food.length < cap) return true;
-    // If incoming is ambient food, simply skip spawning when arena is already full of juicy loot.
-    if (!incomingIsLoot) return false;
-    // Evict one non-loot ambient food (or oldest expiring orb) in O(1) scan.
-    const scanMax = Math.min(this.food.length, 48);
-    let victim = this.food[0];
-    for (let i = 0; i < scanMax; i++) {
-      const f = this.food[i];
-      if (!f.fromKill) { victim = f; break; }
-    }
-    if (victim) this.removeFoodItem(victim);
-    return true;
-  }
-
   spawnFood(x = random(70, WORLD.width - 70), y = random(70, WORLD.height - 70), forcedType = null, fromKill = false, opts = null) {
-    if (!this.enforceFoodCap(Boolean(fromKill || opts?.isOrb))) return null;
     const type = forcedType || weightedPick(FOOD_TYPES);
     const item = createFood(x, y, type, Math.random() * 6.28);
     if (opts?.r) item.r = opts.r;
@@ -2539,31 +2485,29 @@ class Game {
     return item;
   }
 
-  // Converts any dead worm into a glowing food ribbon matching its exact size, thickness & dead shape!
+  // Transforms any defeated worm into a thick, glowing ribbon of food matching its EXACT size, thickness & dead shape!
   spawnDeadWormLoot(worm) {
     if (!worm) return;
-    const bodyPx = worm.bodyPx || wormBodyLengthPx(worm.mass || STARTER_WORM_MASS);
+    const segs = segmentsForMass(worm.mass || STARTER_WORM_MASS);
     const wormR = worm.r || 14;
-    const totalLootValue = Math.max(30, Math.round((worm.mass || STARTER_WORM_MASS) * 0.80));
-    // Smart orb count scales smoothly with true body size while staying bounded (<= 88 orbs per giant worm)
-    // so even a 500,000-score titan drops big rich orbs instead of lagging the arena with 1000 tiny dots!
-    const dropCount = clamp(Math.round(bodyPx / Math.max(11, wormR * 0.72)), 14, 88);
-    const baseOrbRadius = clamp(wormR * 0.48, 7.5, 22);
-    const perOrbValue = Math.max(4, Math.round(totalLootValue / dropCount));
+    const totalLootValue = Math.max(25, Math.round((worm.mass || STARTER_WORM_MASS) * 0.78));
+    const dropCount = clamp(Math.round(segs * 1.15), 14, 110);
+    const baseOrbRadius = clamp(wormR * 0.48, 7.2, 20);
+    const perOrbValue = Math.max(3, Math.round(totalLootValue / dropCount));
     const positions = trailFoodPositions(worm, dropCount);
 
     for (let i = 0; i < positions.length; i++) {
       const pt = positions[i];
-      const isStar = i > 0 && i % 9 === 0;
+      const isStar = i > 0 && i % 10 === 0;
       const orbColor = isStar ? '#ffd83d' : getSkinColorForIndex(worm.skin, i);
-      const orbR = clamp(baseOrbRadius * (pt.taper || 1) * (isStar ? 1.15 : 1), 6.8, 24);
-      const orbVal = isStar ? Math.round(perOrbValue * 1.6) : perOrbValue;
+      const orbR = clamp(baseOrbRadius * (pt.taper || 1) * (isStar ? 1.15 : 1), 6.5, 22);
+      const orbVal = isStar ? Math.round(perOrbValue * 1.65) : perOrbValue;
       this.spawnFood(
         clamp(pt.x, 56, WORLD.width - 56),
         clamp(pt.y, 56, WORLD.height - 56),
         { name: 'Worm Loot', emoji: '✨', color: orbColor, value: orbVal, weight: 1 },
         true,
-        { r: orbR, isOrb: true, orbColor, isStar, ttl: 38 }
+        { r: orbR, isOrb: true, orbColor, isStar, ttl: 42 }
       );
     }
   }
@@ -2603,14 +2547,14 @@ class Game {
 
   addPopup(x, y, text, color = '#ffe56b') {
     if (!this.popups) return;
-    if (this.popups.length >= 16) this.popups.shift();
-    this.popups.push({ x, y, text, color, life: 0.95, max: 0.95 });
+    if (this.popups.length >= 18) this.popups.shift();
+    this.popups.push({ x, y, text, color, life: 1.0, max: 1.0 });
   }
 
   addParticles(x, y, color, count = 8) {
     if (this.save?.workshop?.particles === false) return;
     const { maxParticles } = this.getQualityProfile();
-    const adaptiveCap = this._fpsAvg < 46 ? Math.floor(maxParticles * 0.45) : maxParticles;
+    const adaptiveCap = this._fpsAvg < 45 ? Math.floor(maxParticles * 0.5) : maxParticles;
     const budget = Math.max(0, adaptiveCap - this.particles.length);
     const actual = Math.min(count, budget);
     if (actual <= 0) return;
@@ -2641,7 +2585,7 @@ class Game {
 
   getEffectiveZoom() {
     const base = this.viewZoom * (this.autoZoom || 1);
-    return this.isPowerActive('zoom') ? Math.max(0.46, base * 0.84) : clamp(base, 0.50, 1.65);
+    return this.isPowerActive('zoom') ? Math.max(0.56, base * 0.84) : clamp(base, 0.58, 1.65);
   }
 
   getStats() {
@@ -2687,20 +2631,6 @@ class Game {
     if (leader) leader.isLeader = true;
   }
 
-  snapshotLeaderboard() {
-    const entries = [];
-    for (let i = 0; i < this.bots.length; i++) {
-      const b = this.bots[i];
-      if (!b.alive) continue;
-      entries.push({ name: b.name, score: Math.round(b.score), player: false });
-    }
-    if (this.player) {
-      entries.push({ name: this.save?.username || this.player.name || 'Player', score: Math.round(this.player.score), player: true });
-    }
-    entries.sort((a, b) => b.score - a.score);
-    return entries.slice(0, 15);
-  }
-
   update(dt) {
     this.elapsed += dt;
     this.frame++;
@@ -2725,7 +2655,7 @@ class Game {
       }
     }
 
-    // Expire old uneaten death/boost orbs cleanly
+    // Expire old uneaten death/boost orbs so arena never accumulates lag.
     if (this.frame % 15 === 0) {
       for (let i = this.food.length - 1; i >= 0; i--) {
         const f = this.food[i];
@@ -2783,13 +2713,13 @@ class Game {
     this.updateLeaderBadge();
 
     if (this.food.length < this._foodTarget) {
-      const need = Math.min(5, this._foodTarget - this.food.length);
+      const need = Math.min(6, this._foodTarget - this.food.length);
       for (let i = 0; i < need; i++) this.spawnFood();
     }
-    if (this.powerItems.length < 12 && Math.random() < dt * 0.75) this.spawnPower();
+    if (this.powerItems.length < 13 && Math.random() < dt * 0.8) this.spawnPower();
 
-    // Smooth logarithmic camera zoom-out all the way down to 0.52x for colossal titans!
-    const targetAutoZoom = clamp(1.04 - Math.log10(Math.max(1, (this.player.mass || 50) / 45)) * 0.145, 0.52, 1.03);
+    // Smooth logarithmic camera zoom-out as worm grows huge (1.02 at starter -> 0.66 at colossal).
+    const targetAutoZoom = clamp(1.04 - Math.log10(Math.max(1, (this.player.mass || 50) / 40)) * 0.16, 0.66, 1.02);
     this.autoZoom += (targetAutoZoom - this.autoZoom) * (1 - Math.exp(-3.2 * dt));
 
     const cameraZoom = this.getEffectiveZoom();
@@ -2811,27 +2741,24 @@ class Game {
   updatePlayer(dt) {
     const p = this.player;
     if (!p) return;
-    // Expire timed power-ups BEFORE movement so speed/super ends cleanly on exact frame
-    expirePowerups(p, this.elapsed);
-
-    // Fair proportional boost drain synced between mass and score
+    // Fair proportional boost drain synced cleanly between mass and score.
     const useBoost = this.boost && p.mass > MIN_WORM_MASS + 1;
     if (useBoost) {
-      const drainRate = 12 + Math.min(36, p.mass * 0.0075);
+      const drainRate = 12 + Math.min(28, p.mass * 0.008);
       const drain = drainRate * dt;
       p.mass = Math.max(MIN_WORM_MASS, p.mass - drain);
       p.score = Math.max(MIN_WORM_MASS, p.score - drain);
       this.totalScore = Math.round(p.score);
-      if (this.elapsed - p.lastDrop >= 0.24) {
+      if (this.elapsed - p.lastDrop >= 0.22) {
         const tail = getWormTailPoint(p);
         const orbColor = p.skin?.a || '#fff1a6';
-        const orbVal = Math.max(4, Math.round(drainRate * 0.17));
+        const orbVal = Math.max(4, Math.round(drainRate * 0.16));
         this.spawnFood(
           clamp(tail.x, 54, WORLD.width - 54),
           clamp(tail.y, 54, WORLD.height - 54),
           { name: 'Boost Orb', emoji: '✨', color: orbColor, value: orbVal, weight: 1 },
           false,
-          { r: clamp(p.r * 0.34, 5.5, 11.5), isOrb: true, orbColor, ttl: 16 }
+          { r: clamp(p.r * 0.34, 5.5, 11), isOrb: true, orbColor, ttl: 20 }
         );
         p.lastDrop = this.elapsed;
       }
@@ -2840,12 +2767,13 @@ class Game {
     updateWormTrail(p, dt, target, WORLD, useBoost);
     computeWormBounds(p);
     this.collectForWorm(p, true);
+    expirePowerups(p, this.elapsed);
   }
 
   updateBot(bot, dt) {
     bot.think -= dt;
     if (bot.think <= 0) {
-      bot.think = random(0.15, 0.36);
+      bot.think = random(0.14, 0.34);
       const rivals = this._rivalsBuf && this._rivalsBuf.length ? this._rivalsBuf : (this.player ? [this.player, ...(this.bots || [])] : (this.bots || []));
       bot.targetAngle = chooseBotAngle(bot, rivals, this.food || [], WORLD, {
         foodHash: this.foodHash,
@@ -2854,21 +2782,21 @@ class Game {
         megaCrown: this.megaCrown
       });
     }
-    const botBoost = Boolean(bot.wantBoost) && bot.mass > MIN_WORM_MASS + 12;
+    const botBoost = Boolean(bot.wantBoost) && bot.mass > MIN_WORM_MASS + 10;
     if (botBoost) {
-      const drainRate = 11 + Math.min(28, bot.mass * 0.007);
+      const drainRate = 11 + Math.min(24, bot.mass * 0.007);
       const drain = drainRate * dt;
       bot.mass = Math.max(MIN_WORM_MASS, bot.mass - drain);
       bot.score = Math.max(MIN_WORM_MASS, bot.score - drain);
-      if (this.elapsed - (bot.lastDrop || 0) >= 0.34 && this.food) {
+      if (this.elapsed - (bot.lastDrop || 0) >= 0.3 && this.food) {
         const tail = getWormTailPoint(bot);
         const orbColor = bot.skin?.a || '#fff1a6';
         this.spawnFood(
           clamp(tail.x, 54, WORLD.width - 54),
           clamp(tail.y, 54, WORLD.height - 54),
-          { name: 'Boost Orb', emoji: '✨', color: orbColor, value: Math.max(4, Math.round(drainRate * 0.17)), weight: 1 },
+          { name: 'Boost Orb', emoji: '✨', color: orbColor, value: Math.max(4, Math.round(drainRate * 0.16)), weight: 1 },
           false,
-          { r: clamp(bot.r * 0.34, 5.5, 11), isOrb: true, orbColor, ttl: 14 }
+          { r: clamp(bot.r * 0.34, 5.5, 11), isOrb: true, orbColor, ttl: 18 }
         );
         bot.lastDrop = this.elapsed;
       }
@@ -2883,7 +2811,7 @@ class Game {
   }
 
    collectForWorm(worm, isPlayer) {
-    // Food sirf muh ya head ke contact me aane par khaya jaye (Magnet suction attractForWorm sambhalega)
+    // Popular worm-game rule: food muh ya head ko touch hone par hi khaya jayega (Magnet suction attractForWorm karega)
     const mouth = getWormMouthPoint(worm);
     const headRange = (worm.r || 12) * 1.15 + 10;
     const mouthRange = (worm.r || 12) * 0.95 + 14;
@@ -2980,11 +2908,10 @@ class Game {
   }
 
   updateFood() {
-    // Player attracts smoothly every frame; bots stagger 50/50 across frames with 1.8x pull (cuts hash queries by half!)
-    if (this.player) this.attractForWorm(this.player, 1);
-    const parity = this.frame & 1;
-    for (let i = parity; i < this.bots.length; i += 2) {
-      if (this.bots[i].alive) this.attractForWorm(this.bots[i], 1.8);
+    for (let i = 0; i < this.food.length; i++) this.food[i].phase += 0.032;
+    if (this.player) this.attractForWorm(this.player);
+    for (let i = 0; i < this.bots.length; i++) {
+      if (this.bots[i].alive) this.attractForWorm(this.bots[i]);
     }
   }
 
@@ -3023,8 +2950,7 @@ class Game {
     if (this.player && distance(this.player, mc) < this.player.r + mc.r + 6) {
       this.megaCrown = null;
       this.player.score += 350;
-      this.player.mass += 350;
-      this.player.eatPulse = 1;
+      this.player.mass += 280;
       this.totalScore = Math.round(this.player.score);
       this.coinsEarned += 35;
       this.gemsEarned += 1;
@@ -3043,7 +2969,7 @@ class Game {
       if (distance(bot, mc) < bot.r + mc.r) {
         this.megaCrown = null;
         bot.score += 350;
-        bot.mass += 350;
+        bot.mass += 280;
         this.addParticles(mc.x, mc.y, '#ffd94a', 16);
         this.onNotice(`👑 ${bot.name} CLAIMED THE CROWN!`);
         return;
@@ -3091,31 +3017,26 @@ class Game {
   bodyCollision(head, owner) { return bodyHitsTrail(head, owner); }
   isSpawnProtected(worm) { return spawnProtectionRemaining(worm, this.elapsed) > 0; }
 
-  // Zero-GC spawn shield renderer using reusable Float32Array spine samples
   drawSpawnShield(ctx, worm, now, view = null) {
     if (!this.isSpawnProtected(worm)) return;
     if (view && worm._bounds) {
       if (worm._bounds.maxX + 40 < view.minX || worm._bounds.minX - 40 > view.maxX ||
           worm._bounds.maxY + 40 < view.minY || worm._bounds.minY - 40 > view.maxY) return;
     }
-    const bodyPx = worm.bodyPx || wormBodyLengthPx(worm.mass || STARTER_WORM_MASS);
-    const samples = 28;
-    const step = bodyPx / (samples - 1);
+    const points = bodyPoints(worm);
     const pulse = 1 + Math.sin(now * 0.012) * 0.045;
-
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.beginPath();
-    for (let i = samples - 1; i >= 0; i--) {
-      sampleSpineInto(worm, i * step, SHIELD_X, SHIELD_Y, 0);
-      if (i === samples - 1) ctx.moveTo(SHIELD_X[0], SHIELD_Y[0]);
-      else ctx.lineTo(SHIELD_X[0], SHIELD_Y[0]);
+    if (points.length) {
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i += 2) ctx.lineTo(points[i].x, points[i].y);
+      ctx.lineTo(worm.x, worm.y);
+      ctx.strokeStyle = 'rgba(93,220,255,0.34)';
+      ctx.lineWidth = (worm.r + 7) * 2 * pulse;
+      ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(93,220,255,0.34)';
-    ctx.lineWidth = (worm.r + 7) * 2 * pulse;
-    ctx.stroke();
-
     ctx.beginPath();
     ctx.arc(worm.x, worm.y, (worm.r + 12) * pulse, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(112,229,255,0.14)';
@@ -3123,7 +3044,6 @@ class Game {
     ctx.strokeStyle = 'rgba(218,250,255,0.95)';
     ctx.lineWidth = 2.5;
     ctx.stroke();
-
     const shieldSp = this.getEmojiSprite('🛡️', 18);
     if (shieldSp) ctx.drawImage(shieldSp, worm.x + 25 - shieldSp.width * 0.5, worm.y - 25 - shieldSp.height * 0.5);
     ctx.restore();
@@ -3133,7 +3053,6 @@ class Game {
     const p = this.player;
     if (!p) return;
 
-    // 1. Player vs ALL living bots — checked 100% EVERY frame with zero delay!
     for (let i = 0; i < this.bots.length; i++) {
       const b = this.bots[i];
       if (!b.alive) continue;
@@ -3182,25 +3101,24 @@ class Game {
       }
     }
 
-    // 2. Bot-vs-Bot pairs staggered cleanly across 3 frame slices (constant ultra-fast CPU even with 35 giant bots!)
-    const slice = this.frame % 3;
-    for (let i = 0; i < this.bots.length; i++) {
-      const a = this.bots[i];
-      if (!a.alive) continue;
-      for (let j = i + 1; j < this.bots.length; j++) {
-        if ((i + j) % 3 !== slice) continue;
-        const b = this.bots[j];
-        if (!b.alive || !canWormsCollide(a, b, this.elapsed)) continue;
-        const aHitsB = this.bodyCollision(a, b);
-        const bHitsA = this.bodyCollision(b, a);
-        if (aHitsB) this.killBot(a, false, 'rival');
-        if (bHitsA) this.killBot(b, false, 'rival');
-        if (a.alive && b.alive) {
-          const headRes = headsCollide(a, b);
-          if (headRes === 'a' || headRes === 'both') this.killBot(a, false, 'rival');
-          if (headRes === 'b' || headRes === 'both') this.killBot(b, false, 'rival');
+    if (this.frame % 2 === 0) {
+      for (let i = 0; i < this.bots.length; i++) {
+        const a = this.bots[i];
+        if (!a.alive) continue;
+        for (let j = i + 1; j < this.bots.length; j++) {
+          const b = this.bots[j];
+          if (!b.alive || !canWormsCollide(a, b, this.elapsed)) continue;
+          const aHitsB = this.bodyCollision(a, b);
+          const bHitsA = this.bodyCollision(b, a);
+          if (aHitsB) this.killBot(a, false, 'rival');
+          if (bHitsA) this.killBot(b, false, 'rival');
+          if (a.alive && b.alive) {
+            const headRes = headsCollide(a, b);
+            if (headRes === 'a' || headRes === 'both') this.killBot(a, false, 'rival');
+            if (headRes === 'b' || headRes === 'both') this.killBot(b, false, 'rival');
+          }
+          if (!a.alive) break;
         }
-        if (!a.alive) break;
       }
     }
 
@@ -3216,11 +3134,12 @@ class Game {
     bot.deathReason = reason;
     bot.respawnAt = this.elapsed + 1.5;
 
+    // Exact-shape, exact-size, exact-thickness luminous food drop!
     this.spawnDeadWormLoot(bot);
 
     const coinDrop = 8 + Math.floor((bot.mass || 50) / 80);
     this.coins.push({ x: bot.x, y: bot.y, value: coinDrop, life: 18 });
-    this.addParticles(bot.x, bot.y, bot.skin.a, 16);
+    this.addParticles(bot.x, bot.y, bot.skin.a, 18);
 
     if (credited) {
       this.kills++;
@@ -3231,7 +3150,6 @@ class Game {
       if (bonus > 0) {
         this.coinsEarned += bonus;
         this.player.score += bonus * 3;
-        this.player.mass += bonus * 2;
         this.totalScore = Math.round(this.player.score);
       }
       this.camera?.addShake?.(6 + this.killStreak * 1.2);
@@ -3269,13 +3187,11 @@ class Game {
     if (this.state !== 'playing') return;
     this.state = 'gameover';
     this.boost = false;
-    if (this.save) {
-      this.save.lastLeaderboard = this.snapshotLeaderboard();
-    }
+    // Burst player's dead body into its exact luminous food shape on fatal collision/wall death
     if (this.player && ['collision', 'wall', 'arena'].includes(reason)) {
       this.player.alive = false;
       this.spawnDeadWormLoot(this.player);
-      this.addParticles(this.player.x, this.player.y, this.player.skin?.a || '#ffe16e', 22);
+      this.addParticles(this.player.x, this.player.y, this.player.skin?.a || '#ffe16e', 24);
     }
     const finalScore = Math.round(this.player?.score ?? this.totalScore);
     this.totalScore = finalScore;
@@ -3297,28 +3213,10 @@ class Game {
 
   continueAfterReward() {
     if (this.state !== 'gameover' || !this.player || !this.lastSummary || !['collision', 'wall', 'arena'].includes(this.lastSummary.reason)) return false;
-    const deathReason = this.lastSummary.reason;
     this.state = 'playing';
     this.boost = false;
     this.player.alive = true;
     this.player.spawnProtectedUntil = this.elapsed + 4;
-
-    // Safely nudge player away from deadly wall or storm ring on revive!
-    if (deathReason === 'wall') {
-      this.player.x = clamp(this.player.x, 140, WORLD.width - 140);
-      this.player.y = clamp(this.player.y, 140, WORLD.height - 140);
-      const toCenter = Math.atan2(WORLD.height / 2 - this.player.y, WORLD.width / 2 - this.player.x);
-      this.player.angle = toCenter;
-      this.pointerAngle = toCenter;
-    } else if (deathReason === 'arena') {
-      const safeR = Math.max(80, this.arenaRadius - 120);
-      const ang = Math.atan2(this.player.y - WORLD.height / 2, this.player.x - WORLD.width / 2);
-      this.player.x = WORLD.width / 2 + Math.cos(ang) * safeR;
-      this.player.y = WORLD.height / 2 + Math.sin(ang) * safeR;
-      this.player.angle = ang + Math.PI;
-      this.pointerAngle = ang + Math.PI;
-    }
-
     this.lastSummary = null;
     this.runFinalized = false;
     this.last = performance.now();
@@ -3381,17 +3279,17 @@ class Game {
 
     this.drawArena(ctx, view);
 
-    // Pre-rendered Food & Luminous Worm-Loot Orbs with strict viewport culling
+    // Pre-rendered Food & Exact-Size Luminous Worm-Loot Orbs with strict viewport culling
     const foodStyle = this.save?.workshop?.foodStyle || 'classic';
-    const animNow = now * 0.004;
     for (let i = 0; i < this.food.length; i++) {
       const f = this.food[i];
       if (f.x < view.minX || f.x > view.maxX || f.y < view.minY || f.y > view.maxY) continue;
-      const pulse = 1 + Math.sin(animNow + f.phase) * 0.085;
+      const pulse = 1 + Math.sin(now * 0.004 + f.phase) * 0.09;
 
       if (f.isOrb) {
         const sp = this.getLootOrbSprite(f.orbColor || f.type.color, f.isStar);
         if (sp) {
+          // Sprite orb body radius is 17px inside 64px canvas -> scale directly to exact orb radius f.r!
           const drawSize = (64 / 17) * (f.r || 10) * pulse;
           const half = drawSize * 0.5;
           const fading = f.expiresAt && (f.expiresAt - this.elapsed) < 4;
@@ -3424,7 +3322,7 @@ class Game {
     for (let i = 0; i < this.powerItems.length; i++) {
       const item = this.powerItems[i];
       if (item.x < view.minX || item.x > view.maxX || item.y < view.minY || item.y > view.maxY) continue;
-      const bob = Math.sin(animNow + item.phase) * 5;
+      const bob = Math.sin(now * 0.004 + item.phase) * 5;
       const sprite = this._spriteCache.get(`p:${item.type.id}`);
       if (sprite) ctx.drawImage(sprite, item.x - 36, item.y + bob - 36, 72, 72);
     }
@@ -3448,12 +3346,12 @@ class Game {
     for (let i = 0; i < this.bots.length; i++) {
       const bot = this.bots[i];
       if (!bot.alive) continue;
-      drawWorm(ctx, bot, bot.skin, now, zoom, view, this._fpsAvg);
+      drawWorm(ctx, bot, bot.skin, now, zoom, view);
       this.drawSpawnShield(ctx, bot, now, view);
     }
 
     if (this.player && this.player.alive !== false) {
-      drawWorm(ctx, this.player, this.player.skin, now, zoom, view, this._fpsAvg);
+      drawWorm(ctx, this.player, this.player.skin, now, zoom, view);
       this.drawSpawnShield(ctx, this.player, now, view);
       const emojiSp = this.getEmojiSprite(this.save?.workshop?.emoji || '🐛', 17);
       if (emojiSp) {
@@ -3656,7 +3554,6 @@ class UI {
     document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => { this.audio.click(); this.showPanel(btn.dataset.view); }));
     $('play-button').addEventListener('click', () => { this.audio.unlock(); this.audio.click(); this.onStart(this.selectedMode); });
     $('panel-close').addEventListener('click', () => this.closePanel());
-    $('panel-screen').addEventListener('click', e => { if (e.target === $('panel-screen')) this.closePanel(); });
     $('pause-button').addEventListener('click', () => this.pause());
     $('resume-button').addEventListener('click', () => { this.audio.click(); this.onResume(); $('pause-screen').classList.add('hidden'); });
     $('quit-button').addEventListener('click', () => { this.audio.click(); $('pause-screen').classList.add('hidden'); this.onQuit(); });
@@ -3665,7 +3562,6 @@ class UI {
     $('gameover-menu').addEventListener('click', () => { $('gameover-screen').classList.add('hidden'); this.onQuit(); });
     $('menu-sound').addEventListener('click', () => {
       this.save.settings.sound = !this.save.settings.sound;
-      if (this.save.settings.sound) this.audio.unlock();
       this.audio.setEnabled(this.save.settings.sound);
       $('menu-sound').textContent = this.save.settings.sound ? '🔊' : '🔇';
       saveData(this.save);
@@ -3677,9 +3573,6 @@ class UI {
     $('menu-coins').textContent = formatNumber(this.save.coins);
     $('menu-level').textContent = `LEVEL ${1 + Math.floor(this.save.xp / 500)}`;
     $('menu-sound').textContent = this.save.settings.sound ? '🔊' : '🔇';
-    const modeObj = MODES.find(m => m.id === this.selectedMode) || MODES[0];
-    const playBtn = $('play-button');
-    if (playBtn) playBtn.innerHTML = `<span>▶</span> PLAY ${modeObj.id === 'classic' ? 'NOW' : modeObj.name.toUpperCase()}`;
   }
 
   openPanel(title, html) {
@@ -3880,29 +3773,10 @@ class UI {
   }
 
   renderLeaderboard() {
-    const live = (this.game.bots || []).filter(b => b.alive).map(b => ({ name: b.name, score: Math.round(b.score), player: false }));
-    if (this.game.player) live.push({ name: this.save.username || 'Player', score: Math.round(this.game.player.score), player: true });
-    let rows = [];
-    let label = 'LIVE ARENA RANKINGS';
-    if (live.length) {
-      live.sort((a, b) => b.score - a.score);
-      rows = live.slice(0, 20);
-    } else if (Array.isArray(this.save.lastLeaderboard) && this.save.lastLeaderboard.length) {
-      label = 'LAST MATCH TOP RANKINGS';
-      rows = this.save.lastLeaderboard.slice(0, 15);
-    } else {
-      label = 'ARENA HALL OF FAME';
-      rows = [
-        { name: 'Aurora', score: 12500, player: false },
-        { name: 'Lucas', score: 8400, player: false },
-        { name: 'Sophia', score: 5200, player: false },
-        { name: 'Ethan', score: 2800, player: false },
-        { name: 'Alex', score: 1200, player: false },
-        { name: this.save.username || 'Player', score: Math.max(0, Math.round(this.save.bestScore || 0)), player: true }
-      ].sort((a, b) => b.score - a.score);
-    }
-    const bestBanner = `<div class="info-card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p>YOUR PERSONAL BEST</p><h3>🏆 ${formatNumber(this.save.bestScore || 0)} SCORE</h3></div><div style="text-align:right"><p>LONGEST WORM</p><h3>🐛 ${formatNumber(this.save.longestWorm || 0)}</h3></div></div>`;
-    this.openPanel('ARENA LEADERBOARD', `${bestBanner}<div class="section-label">${label}</div><div class="info-card">${rows.map((r, i) => `<div class="leader-row ${r.player ? 'me' : ''}" style="padding:7px 3px;border-bottom:1px solid #eef4ef"><span>${i + 1}. ${r.player ? '⭐ ' : (i === 0 ? '👑 ' : '')}${this.esc(r.name)}</span><b>${formatNumber(r.score)}</b></div>`).join('')}</div>`);
+    const rivals = (this.game.bots || []).filter(b => b.alive).map(b => ({ name: b.name, score: Math.round(b.score), mass: b.mass, player: false }));
+    if (this.game.player) rivals.push({ name: this.save.username, score: Math.round(this.game.player.score), mass: this.game.player.mass, player: true });
+    rivals.sort((a, b) => b.score - a.score || b.mass - a.mass);
+    this.openPanel('ARENA LEADERBOARD', `<div class="info-card">${rivals.slice(0, 20).map((r, i) => `<div class="leader-row ${r.player ? 'me' : ''}" style="padding:7px 3px;border-bottom:1px solid #eef4ef"><span>${i + 1}. ${r.player ? '⭐ ' : ''}${this.esc(r.name)}</span><b>${formatNumber(r.score)}</b></div>`).join('') || 'Play a match to populate the arena leaderboard.'}</div>`);
   }
 
   renderProfile() {
@@ -3917,7 +3791,7 @@ class UI {
   }
 
   wirePanel() {
-    $('panel-content').querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { this.selectedMode = b.dataset.mode; this.refreshProfile(); this.renderModes(); }));
+    $('panel-content').querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { this.selectedMode = b.dataset.mode; this.renderModes(); }));
     $('panel-content').querySelectorAll('[data-skin]').forEach(b => b.addEventListener('click', () => {
       const id = Number(b.dataset.skin), s = SKINS[id];
       const result = purchaseSkin(this.save, s);
@@ -3966,7 +3840,6 @@ class UI {
       const draftQuality = $('quality-select')?.value ?? null;
       const key = b.dataset.setting;
       this.save.settings[key] = !this.save.settings[key];
-      if (this.save.settings[key]) this.audio.unlock();
       if (key === 'sound') this.audio.setEnabled(this.save.settings.sound);
       if (key === 'music') this.audio.setMusic(this.save.settings.music);
       saveData(this.save); this.refreshProfile(); this.renderSettings(draftName, draftQuality);
@@ -4419,8 +4292,6 @@ function showMenu() {
 
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    const panel = $('panel-screen');
-    if (panel && !panel.classList.contains('hidden')) { ui.closePanel(); return; }
     if (game.state === 'playing') ui.pause();
     else if (game.state === 'paused') { $('pause-screen').classList.add('hidden'); game.resume(); }
   }
